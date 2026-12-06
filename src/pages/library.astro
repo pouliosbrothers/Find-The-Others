@@ -1,5 +1,112 @@
 ---
-import PlaceholderPage from '../components/PlaceholderPage.astro';
+// Library: every published item, grouped by format, newest first. Cards link to the original source.
+// Filters by topic, region, and level come later (Phase 3).
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Headline from '../components/Headline.astro';
+import ContentCard from '../components/ContentCard.astro';
+
+const items = (await getCollection('library', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+// Section order and wording; a section only appears when it has items.
+const formats = [
+  { format: 'newsletter', id: 'newsletters', lead: 'Newsletters worth', highlight: 'reading.', verb: 'Subscribe' },
+  { format: 'video', id: 'videos', lead: 'Videos worth', highlight: 'watching.', verb: 'Watch' },
+  { format: 'report', id: 'reports', lead: 'Reports worth', highlight: 'reading.', verb: 'Read' },
+  { format: 'paper', id: 'papers', lead: 'Papers worth', highlight: 'reading.', verb: 'Read' },
+  { format: 'book', id: 'books', lead: 'Books worth', highlight: 'reading.', verb: 'Find' },
+  { format: 'podcast', id: 'podcasts', lead: 'Podcasts worth', highlight: 'hearing.', verb: 'Listen' },
+  { format: 'data', id: 'data', lead: 'Data worth', highlight: 'exploring.', verb: 'Explore' },
+] as const;
+
+const sections = formats
+  .map((f) => ({ ...f, items: items.filter((i) => i.data.format === f.format) }))
+  .filter((s) => s.items.length > 0);
+
+// "YouTube", "LinkedIn" and so on, from the link itself.
+const siteNames: Record<string, string> = {
+  'youtube.com': 'YouTube',
+  'youtu.be': 'YouTube',
+  'linkedin.com': 'LinkedIn',
+  'substack.com': 'Substack',
+};
+const siteOf = (url: string) => {
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  const known = Object.keys(siteNames).find((k) => host === k || host.endsWith(`.${k}`));
+  return known ? siteNames[known] : host;
+};
+
+// The video ID from a YouTube link (youtube.com/watch?v=… or youtu.be/…), so videos get a player.
+const youtubeIdOf = (url: string) => {
+  const u = new URL(url);
+  const host = u.hostname.replace(/^www\./, '');
+  const id = host === 'youtu.be' ? u.pathname.slice(1) : host.endsWith('youtube.com') ? u.searchParams.get('v') : null;
+  return id && /^[\w-]{11}$/.test(id) ? id : undefined;
+};
 ---
 
-<PlaceholderPage title="Library" intro="Lasting reference material: reports, papers, books, videos, podcasts, and datasets." />
+<BaseLayout title="Library" description="Reports, videos, podcasts, and newsletters on climate and the environment, chosen by us." fullWidth>
+  <div class="wrap flex flex-col gap-6 py-12 lg:py-20">
+    <Headline as="h1" lead="The" highlight="library." class="text-5xl lg:text-7xl" />
+    <p class="max-w-2xl text-lg text-text-soft">
+      Lasting reading, watching, and listening on climate and the environment, chosen by us.
+    </p>
+    {
+      sections.length > 1 && (
+        <nav aria-label="Library sections">
+          <ul class="flex flex-wrap gap-2.5">
+            {sections.map((s) => (
+              <li>
+                <a
+                  href={`#${s.id}`}
+                  class="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-line-strong px-4 font-display font-bold hover:border-accent"
+                >
+                  {s.lead.split(' ')[0]}
+                  <span class="font-mono text-xs text-text-muted">{s.items.length}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </div>
+
+  {
+    sections.length === 0 ? (
+      <p class="wrap pb-20 text-lg text-text-soft">The first items are on their way.</p>
+    ) : (
+      <div class="bg-sand text-ground">
+        {sections.map((s, n) => (
+          <section
+            id={s.id}
+            aria-labelledby={`${s.id}-heading`}
+            class:list={['wrap flex scroll-mt-6 flex-col gap-6 py-12 lg:gap-8 lg:py-16', n > 0 && 'border-t border-paper-line']}
+          >
+            <Headline id={`${s.id}-heading`} lead={s.lead} highlight={s.highlight} on="cream" class="text-[34px] lg:text-5xl" />
+            <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+              {s.items.map(({ data }) => (
+                <li class="flex">
+                  <ContentCard
+                    href={data.sourceUrl}
+                    title={data.title}
+                    summary={data.summary}
+                    meta={data.source}
+                    tags={[data.format, data.topics[0], data.level]}
+                    action={`${s.verb} on ${siteOf(data.sourceUrl)}${data.duration ? ` · ${data.duration} min` : ''}`}
+                    image={data.image}
+                    imageAlt={data.imageAlt}
+                    summaryOnPhone
+                    youtubeId={data.format === 'video' ? youtubeIdOf(data.sourceUrl) : undefined}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    )
+  }
+</BaseLayout>
