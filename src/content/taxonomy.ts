@@ -29,6 +29,26 @@ export const REGIONS = [
 
 export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
 
-export const CURATORS = ['Costi', 'Spyros', 'Leo'] as const;
+// Who can approve a submission (items themselves have no curator).
+export const APPROVERS = ['Costi', 'Spyros'] as const;
 
-export const BROTHERS = ['Costi', 'Leo'] as const;
+// People who can appear as profile, journal author, or project member.
+export const PEOPLE = ['Costi'] as const;
+
+// Display name and one-line description for each topic (the "Covers" column in TAXONOMY.md).
+export const TOPIC_INFO: Record<(typeof TOPICS)[number], { label: string; covers: string }> = {
+  energy: { label: 'Energy', covers: 'Renewables, grids, storage, nuclear, efficiency' },
+  water: { label: 'Water', covers: 'Freshwater, sanitation, drought, water tech' },
+  'blue-economy': { label: 'Blue economy', covers: 'Oceans, coasts, fisheries, marine industries' },
+  nature: { label: 'Nature', covers: 'Biodiversity, forests, conservation, rewilding' },
+  agrifood: { label: 'Agrifood', covers: 'Agriculture, diets, food waste, alt proteins' },
+  'circular-economy': { label: 'Circular economy', covers: 'Plastic, recycling, waste, packaging, materials' },
+  'built-environment': { label: 'Built environment', covers: 'Buildings, cities, urban planning, cooling' },
+  transport: { label: 'Transport', covers: 'EVs, aviation, shipping, public transport' },
+  industry: { label: 'Industry', covers: 'Steel, cement, chemicals, manufacturing' },
+  adaptation: { label: 'Adaptation', covers: 'Extreme heat, floods, resilience' },
+  policy: { label: 'Policy', covers: 'Treaties, government action, climate justice' },
+  finance: { label: 'Finance', covers: 'Climate investing, carbon markets, impact loans' },
+  philanthropy: { label: 'Philanthropy', covers: 'Foundations, grants, catalytic capital' },
+  careers: { label: 'Careers', covers: 'Education, skills, climate jobs' },
+};

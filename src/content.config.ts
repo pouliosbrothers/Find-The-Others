@@ -3,13 +3,13 @@
 import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { TOPICS, REGIONS, LEVELS, CURATORS, BROTHERS } from './content/taxonomy';
+import { TOPICS, REGIONS, LEVELS, APPROVERS, PEOPLE } from './content/taxonomy';
 
 const topic = z.enum(TOPICS);
 const region = z.enum(REGIONS);
 const level = z.enum(LEVELS);
-const curator = z.enum(CURATORS);
-const brother = z.enum(BROTHERS);
+const approver = z.enum(APPROVERS); // who approved a submission
+const person = z.enum(PEOPLE);
 const date = z.coerce.date(); // YYYY-MM-DD
 
 // Base fields on every item (TAXONOMY.md section 3)
@@ -20,13 +20,18 @@ const base = (image: SchemaContext['image']) =>
     date,
     topics: z.array(topic).min(1).max(4), // first one = primary
     regions: z.array(region).min(1),
-    curator,
     commentary: z.string().optional(),
     image: image().optional(),
+    imageAlt: z.string().optional(), // required whenever there is an image (see altRule)
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
-    lastReviewed: date,
   });
+
+// Every image needs a description for screen readers.
+const altRule = [
+  (d: { image?: unknown; imageAlt?: string }) => !d.image || !!d.imageAlt?.trim(),
+  { message: 'imageAlt is required when there is an image', path: ['imageAlt'] },
+] as const;
 
 const md = (folder: string) => glob({ pattern: '**/*.md', base: `./src/content/${folder}` });
 
@@ -36,12 +41,12 @@ const profiles = defineCollection({
   loader: md('profiles'),
   schema: ({ image }) =>
     base(image).extend({
-      name: brother,
+      name: person,
       tagline: z.string(),
       interests: z.array(topic),
       links: z.record(z.string(), z.url()).optional(), // instagram, youtube, linkedin…
       // No ages shown.
-    }),
+    }).refine(...altRule),
 });
 
 const projects = defineCollection({
@@ -52,31 +57,32 @@ const projects = defineCollection({
       location: z.string(),
       startDate: date,
       endDate: date.optional(),
-      people: z.array(brother),
+      people: z.array(person),
       partners: z.array(z.string()).default([]),
       metrics: z.array(z.string()).default([]), // real numbers only, never invented
       donateUrl: z.url().optional(),
-    }),
+    }).refine(...altRule),
 });
 
 const journal = defineCollection({
   loader: md('journal'),
   schema: ({ image }) =>
     base(image).extend({
-      author: brother,
+      author: person,
       kind: z.enum(['blog', 'adventure', 'essay']),
-    }),
+    }).refine(...altRule),
 });
 
 const library = defineCollection({
   loader: md('library'),
   schema: ({ image }) =>
     base(image).extend({
-      format: z.enum(['report', 'paper', 'book', 'video', 'podcast', 'data']),
+      format: z.enum(['report', 'paper', 'book', 'video', 'podcast', 'data', 'newsletter']),
+      duration: z.number().int().positive().optional(), // minutes, for videos and podcasts
       source: z.string(),
       sourceUrl: z.url(),
       level,
-    }),
+    }).refine(...altRule),
 });
 
 const feed = defineCollection({
@@ -86,7 +92,7 @@ const feed = defineCollection({
       format: z.enum(['news', 'article', 'announcement', 'event']),
       source: z.string(),
       sourceUrl: z.url(),
-    }),
+    }).refine(...altRule),
 });
 
 const explainers = defineCollection({
@@ -96,7 +102,12 @@ const explainers = defineCollection({
       level,
       readingTime: z.number().int().positive(), // minutes
       related: z.array(z.string()).default([]), // library / innovators / opportunities slugs
-    }),
+      // optional, for someone else's document (e.g. a PDF primer)
+      source: z.string().optional(),
+      sourceUrl: z.url().optional(),
+      pdf: z.string().regex(/^\/learn\/.+\.pdf$/).optional(), // a file in public/learn/
+      pages: z.number().int().positive().optional(),
+    }).refine(...altRule),
 });
 
 const innovators = defineCollection({
@@ -108,7 +119,7 @@ const innovators = defineCollection({
       hq: z.string(), // City, Country
       founded: z.number().int().optional(), // YYYY
       stage: z.enum(['pre-seed', 'seed', 'series-a', 'growth', 'public']).optional(), // startups only
-    }),
+    }).refine(...altRule),
 });
 
 const causes = defineCollection({
@@ -121,7 +132,7 @@ const causes = defineCollection({
       registeredCharity: z.boolean(),
       donateUrl: z.url(),
       ours: z.boolean().default(false), // true for our own projects
-    }),
+    }).refine(...altRule),
 });
 
 const opportunities = defineCollection({
@@ -139,7 +150,7 @@ const opportunities = defineCollection({
       deadline: date.optional(), // optional if rolling
       applyUrl: z.url(),
       submittedBy: z.enum(['us', 'organisation']),
-    }),
+    }).refine(...altRule),
 });
 
 // Approved entries only. Strict: any field not listed here fails the build,
@@ -162,9 +173,9 @@ const submissions = defineCollection({
       ageMin: z.number().int().optional(),
       ageMax: z.number().int().optional(),
       applyUrl: z.url().optional(),
-      approvedBy: curator,
+      approvedBy: approver,
       approvedDate: date,
-    }),
+    }).refine(...altRule),
 });
 
 export const collections = {

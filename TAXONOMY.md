@@ -1,4 +1,4 @@
-# Poulios Brothers — Content Taxonomy (v3)
+# Find the Others — Content Taxonomy (v3)
 
 *Draft: October 21, 2026. Once approved, this becomes the source of truth for every content type and tag on the site, and CLAUDE.md links to it.*
 
@@ -8,10 +8,10 @@
 
 | Section | Content type (collection) | What one item is | Phase |
 | --- | --- | --- | --- |
-| Our story | `profiles` | Costi or Leo profile page | 1 |
+| Our story | `profiles` | Costi profile page | 1 |
 | Our story | `projects` | One of our own projects (e.g. El Gouna cleanup) | 1 |
 | Our story | `journal` | Our blogs, adventures, essays | 1 |
-| Library | `library` | Lasting reference material: reports, papers, books, videos, podcasts, datasets | 1 |
+| Library | `library` | Lasting reference material: reports, papers, books, videos, podcasts, datasets, newsletters | 1 |
 | Feed | `feed` | Latest news and developments, with our take | 1 |
 | Learn | `explainers` | A beginner explainer on one topic or sector (Phase 1: off-the-shelf pieces we already have) | 1 |
 | Innovation | `innovators` | A startup, investor, nonprofit, research group or person | 3 |
@@ -32,16 +32,16 @@ All ten are defined now, including the ones built in later phases.
 | `energy` | Renewables, grids, storage, nuclear, efficiency |
 | `water` | Freshwater, sanitation, drought, water tech |
 | `blue-economy` | Oceans, coasts, fisheries, marine industries |
-| `nature` | Biodiversity, forests, conservation, rewilding, land use |
+| `nature` | Biodiversity, forests, conservation, rewilding |
 | `agrifood` | Agriculture, diets, food waste, alt proteins |
-| `circular-economy` | Plastic, recycling, waste, packaging, materials reuse |
+| `circular-economy` | Plastic, recycling, waste, packaging, materials |
 | `built-environment` | Buildings, cities, urban planning, cooling |
 | `transport` | EVs, aviation, shipping, public transport |
 | `industry` | Steel, cement, chemicals, manufacturing |
 | `adaptation` | Extreme heat, floods, resilience |
-| `policy` | Law, treaties, COPs, government action, climate justice |
-| `finance` | Climate investing, carbon markets, funding |
-| `philanthropy` | Foundations, giving, grant-making |
+| `policy` | Treaties, government action, climate justice |
+| `finance` | Climate investing, carbon markets, impact loans |
+| `philanthropy` | Foundations, grants, catalytic capital |
 | `careers` | Education, skills, climate jobs |
 
 *Emissions, air quality and carbon removal have no tag of their own — tag them by the sector they belong to (e.g. `industry`, `energy`, `nature`).*
@@ -54,9 +54,11 @@ All ten are defined now, including the ones built in later phases.
 
 `beginner` · `intermediate` · `advanced`
 
-### Curator
+### Approver (submissions only)
 
-`Costi` · `Spyros` · `Leo`
+`Costi` · `Spyros`
+
+*December 6, 2026: items no longer have a curator or a last-reviewed date; cards show the content's source instead.*
 
 ---
 
@@ -65,15 +67,14 @@ All ten are defined now, including the ones built in later phases.
 ```yaml
 title: "…"
 summary: "…"            # 1–2 sentences
-date: YYYY-MM-DD         # published / added
+date: YYYY-MM-DD         # when it was published
 topics: [energy, …]      # first one = primary
 regions: [europe, …]
-curator: Costi | Spyros | Leo
-commentary: "…"          # our take — optional on own content
+commentary: "…"          # our take — optional
 image: "…"               # optional
+imageAlt: "…"            # required if there is an image: what the photo shows, in one sentence
 featured: false
 draft: false
-lastReviewed: YYYY-MM-DD # when we last checked it is still accurate
 ```
 
 ---
@@ -82,7 +83,7 @@ lastReviewed: YYYY-MM-DD # when we last checked it is still accurate
 
 ### `profiles`
 ```yaml
-name: Costi | Leo
+name: Costi
 tagline: "…"
 interests: [topics…]
 links: { instagram, youtube, linkedin, … }   # optional
@@ -94,7 +95,7 @@ links: { instagram, youtube, linkedin, … }   # optional
 status: planned | active | completed
 location: "El Gouna, Egypt"
 startDate / endDate: YYYY-MM-DD
-people: [Costi, Leo]
+people: [Costi]
 partners: ["…"]
 metrics: ["…"]         # real numbers only, never invented
 donateUrl: "…"         # optional
@@ -102,13 +103,14 @@ donateUrl: "…"         # optional
 
 ### `journal`
 ```yaml
-author: Costi | Leo
+author: Costi
 kind: blog | adventure | essay
 ```
 
 ### `library`
 ```yaml
-format: report | paper | book | video | podcast | data
+format: report | paper | book | video | podcast | data | newsletter
+duration: 19               # minutes, optional (videos and podcasts)
 source: "IPCC"         # publisher / channel
 sourceUrl: "…"
 level: beginner | intermediate | advanced
@@ -126,6 +128,11 @@ sourceUrl: "…"
 level: beginner | intermediate | advanced
 readingTime: 5           # minutes
 related: [library / innovators / opportunities slugs]
+# Optional, for someone else's document (e.g. a PDF primer):
+source: "2150"           # who made it
+sourceUrl: "…"           # their website
+pdf: "/learn/….pdf"      # the file in public/learn/, shown in a viewer on the card
+pages: 14                # page count
 ```
 
 ### `innovators`
@@ -177,7 +184,7 @@ ageMin / ageMax: …
 applyUrl: "…"
 # Private (collected by the form, never published):
 contactEmail: "…"
-approvedBy: Costi | Spyros | Leo
+approvedBy: Costi | Spyros
 approvedDate: YYYY-MM-DD
 ```
 
@@ -189,6 +196,6 @@ approvedDate: YYYY-MM-DD
 2. Use lowercase, hyphenated slugs for tags (`blue-economy`, not `Blue Economy`).
 3. Topic is required. The first topic in the list is the primary one.
 4. Curated items need a working `sourceUrl`, `applyUrl` or `donateUrl`.
-5. Every item has a `lastReviewed` date. Opportunities and causes get checked at least every 3 months, and closed opportunities are hidden automatically.
+5. Opportunities and causes get checked at least every 3 months, and closed opportunities are hidden automatically.
 6. All submissions (young people and organisations) are reviewed and approved by us before they go live. Nothing auto-publishes.
 7. Young people's personal contact details are never published.
