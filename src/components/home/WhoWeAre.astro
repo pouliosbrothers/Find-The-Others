@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Headline from '../Headline.astro';
+import Arrow from '../Arrow.astro';
+import Waiting from '../Waiting.astro';
+
+// Not on the homepage for now (December 6, 2026); kept so the section can come back.
+const profiles = await getCollection('profiles', ({ data }) => !data.draft);
+const costi = profiles.find((p) => p.data.name === 'Costi');
+
+const people = [{ name: 'Costi', entry: costi, file: 'src/content/profiles/costi.md' }];
+
+const show = costi || import.meta.env.DEV;
+---
+
+{
+  show && (
+    <section class="wrap flex flex-col gap-5 py-12 lg:gap-10 lg:py-24">
+      <Headline lead="Who we" highlight="are." class="text-[38px] lg:text-[3.5rem]" />
+
+      <div class="grid grid-cols-2 gap-3 lg:gap-6">
+        {people.map(({ name, entry, file }) =>
+          entry ? (
+            <a
+              href="/story"
+              class="flex flex-col gap-2.5 rounded-lg border border-line bg-ground-raised p-3 hover:border-accent lg:gap-4 lg:p-6"
+            >
+              {entry.data.image && (
+                <Image
+                  src={entry.data.image}
+                  alt={entry.data.imageAlt ?? ''}
+                  widths={[300, 500, 800, 1100]}
+                  sizes="(min-width: 64rem) 45vw, 50vw"
+                  class="h-38 w-full rounded-md object-cover lg:h-96"
+                />
+              )}
+              <span class="font-display text-[22px] font-extrabold tracking-[-0.02em] lg:text-[2rem] lg:tracking-[-0.03em]">
+                {name}
+              </span>
+              <span class="text-[13px] leading-snug text-text-soft lg:text-base lg:leading-normal">
+                {entry.data.tagline}
+              </span>
+              <span class="hidden font-display font-bold text-accent lg:inline">
+                View profile <Arrow />
+              </span>
+            </a>
+          ) : (
+            <Waiting what={`${name}'s profile (tagline and photo)`} where={file} class="min-h-48 lg:min-h-96" />
+          ),
+        )}
+      </div>
+    </section>
+  )
+}

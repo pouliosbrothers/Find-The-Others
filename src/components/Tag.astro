@@ -1,0 +1,20 @@
+---
+// Small mono label: section names, topics, "coming soon", "new".
+interface Props {
+  // solid: royal blue on cream sections · outline: outlined on cream ·
+  // chip: outlined pill on blue · pop: hot pink label
+  variant?: 'solid' | 'outline' | 'chip' | 'pop';
+  class?: string;
+}
+
+const { variant = 'solid', class: className = '' } = Astro.props;
+
+const styles = {
+  solid: 'text-xs bg-ground text-text px-2 py-0.5',
+  outline: 'text-xs border border-ground px-2 py-px',
+  chip: 'text-sm font-bold rounded-full border border-line-strong px-3.5 py-2', // topic strip
+  pop: 'text-xs bg-pop text-ground px-2 py-0.5',
+}[variant];
+---
+
+<span class:list={['inline-block whitespace-nowrap font-mono leading-snug', styles, className]}><slot /></span>

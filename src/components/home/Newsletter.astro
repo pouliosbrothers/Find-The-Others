@@ -1,0 +1,49 @@
+---
+import Headline from '../Headline.astro';
+import Waiting from '../Waiting.astro';
+import { substackUrl } from '../../navigation';
+
+// The form hands the email to our Substack sign-up page. No script, no tracking.
+const show = substackUrl || import.meta.env.DEV;
+const button =
+  'min-h-13 rounded-full px-7 font-display text-[17px] font-bold bg-ground text-text hover:bg-ground-deep cursor-pointer';
+---
+
+{
+  show && (
+    <section id="newsletter" class="bg-secondary text-ground">
+      <div class="wrap flex flex-wrap items-center justify-between gap-10 py-11 lg:py-20">
+        <div class="flex flex-[1_1_480px] flex-col gap-3.5">
+          <Headline lead="Get the" highlight="digest." on="brass" class="text-4xl lg:text-[3.25rem]" />
+          <p class="max-w-[520px] leading-normal lg:text-[1.15rem]">
+            A short email with the best things we've found, and what we think about them.
+          </p>
+        </div>
+
+        {substackUrl ? (
+          <form action={`${substackUrl}/subscribe`} method="get" class="flex flex-[1_1_440px] flex-col gap-2">
+            <label for="newsletter-email" class="font-display text-[15px] font-bold">
+              Your email
+            </label>
+            <div class="flex flex-col gap-2.5 sm:flex-row">
+              <input
+                id="newsletter-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="you@example.com"
+                class="min-h-13 flex-[1_1_260px] rounded-full border-2 border-ground bg-text px-5 text-ground placeholder:text-ink-soft"
+              />
+              <button type="submit" class={button}>
+                Subscribe
+              </button>
+            </div>
+          </form>
+        ) : (
+          <Waiting what="our Substack URL" where="substackUrl in src/navigation.ts" class="flex-[1_1_440px]" />
+        )}
+      </div>
+    </section>
+  )
+}

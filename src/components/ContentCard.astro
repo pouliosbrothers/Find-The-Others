@@ -1,0 +1,115 @@
+---
+// A content card on cream: tags, title, summary, source line, and an optional action.
+// Used by the homepage "What we're reading" section and the Library and Learn pages.
+// With a YouTube video or a PDF, a viewer sits under the source line; the card is then not one big link
+// (a viewer can't sit inside a link), so the title and the action line are the links.
+import { Image } from 'astro:assets';
+import Tag from './Tag.astro';
+import Arrow from './Arrow.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  summary: string;
+  meta?: string; // the source, e.g. "TED", optionally with a date or reading time
+  tags: string[]; // first is solid, the rest outlined; 'new' shows as a pink label
+  action?: string; // e.g. "Watch on YouTube · 19 min"
+  image?: ImageMetadata;
+  imageAlt?: string;
+  summaryOnPhone?: boolean; // the homepage hides summaries on phones
+  youtubeId?: string; // shows a video player (privacy-enhanced: no YouTube cookies until play)
+  pdf?: string; // path to a PDF on our site; shows it in a viewer
+}
+
+const {
+  href,
+  title,
+  summary,
+  meta,
+  tags,
+  action,
+  image,
+  imageAlt,
+  summaryOnPhone = false,
+  youtubeId,
+  pdf,
+} = Astro.props;
+
+const hasViewer = Boolean(youtubeId || pdf);
+const Root = hasViewer ? 'article' : 'a';
+const shell =
+  'flex w-full flex-col overflow-hidden rounded-lg border border-paper-line bg-paper text-ground shadow-[0_1px_2px_rgb(10_36_114/0.08),0_6px_16px_rgb(10_36_114/0.07)]';
+const titleClass = 'font-display text-[22px] font-extrabold leading-tight tracking-[-0.02em] lg:text-[1.6rem]';
+---
+
+<Root href={hasViewer ? undefined : href} class:list={[shell, !hasViewer && 'hover:border-ground']}>
+  {
+    image && !hasViewer && (
+      <Image
+        src={image}
+        alt={imageAlt ?? ''}
+        widths={[400, 640, 900]}
+        sizes="(min-width: 64rem) 30vw, 100vw"
+        class="h-40 w-full object-cover lg:h-48"
+      />
+    )
+  }
+  <span class="flex flex-1 flex-col gap-2.5 p-5 lg:gap-3 lg:p-6">
+    <span class="flex flex-wrap gap-2">
+      {
+        tags.map((t, i) =>
+          t === 'new' ? <Tag variant="pop">new</Tag> : <Tag variant={i === 0 ? 'solid' : 'outline'}>{t}</Tag>,
+        )
+      }
+    </span>
+    {
+      hasViewer ? (
+        <a href={href} class:list={['rounded hover:underline', titleClass]}>
+          {title}
+        </a>
+      ) : (
+        <span class={titleClass}>{title}</span>
+      )
+    }
+    <span class:list={['text-[15px] leading-normal text-ink-soft', !summaryOnPhone && 'hidden lg:block']}>{summary}</span>
+    {meta && <span class="font-mono text-xs text-ink-soft">{meta}</span>}
+    {
+      youtubeId && (
+        <span class="mt-auto block aspect-video w-full overflow-hidden rounded-md bg-ground">
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
+            title={`Video: ${title}`}
+            loading="lazy"
+            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+            class="h-full w-full border-0"
+          />
+        </span>
+      )
+    }
+    {
+      pdf && (
+        <span class="mt-auto block w-full overflow-hidden rounded-md border border-paper-line bg-paper-shade">
+          {/* Most phone browsers can't show a PDF inside a page, so phones get a note instead of an empty box. */}
+          <iframe src={pdf} title={`PDF: ${title}`} loading="lazy" class="hidden aspect-[3/4] w-full border-0 sm:block" />
+          <span class="flex aspect-[4/3] items-center justify-center p-6 text-center text-sm text-ink-soft sm:hidden">
+            Tap below to open the PDF.
+          </span>
+        </span>
+      )
+    }
+    {
+      action &&
+        (hasViewer ? (
+          <a href={href} class="w-fit whitespace-nowrap rounded pt-2 font-display font-bold hover:underline">
+            {action} <Arrow />
+          </a>
+        ) : (
+          <span class="mt-auto pt-2 font-display font-bold">
+            {action} <Arrow />
+          </span>
+        ))
+    }
+  </span>
+</Root>

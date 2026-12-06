@@ -1,52 +1,67 @@
 ---
-import { mainNav, subscribeHref } from '../navigation';
+import { mainNav, subscribeHref, substackUrl } from '../navigation';
 
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+// Hidden on the live site until the newsletter is connected.
+const showSubscribe = substackUrl || import.meta.env.DEV;
 ---
 
-<header class="relative border-b border-text/15">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-4 sm:px-6">
+<header class="relative border-b border-line">
+  <div class="wrap flex items-center justify-between gap-6 py-3.5 lg:py-5.5">
     <a href="/" class="shrink-0 rounded">
-      <img src="/brand/lockup-on-dark.svg" alt="Poulios Brothers, home" width="140" height="48" class="h-12 w-auto" />
+      <img
+        src="/brand/lockup-on-dark.svg"
+        alt="Find the Others, home"
+        width="140"
+        height="48"
+        class="h-10 w-auto lg:h-12"
+      />
     </a>
 
     <button
       type="button"
       id="menu-button"
-      class="rounded border border-text/40 px-3 py-2 font-display font-bold lg:hidden"
+      aria-label="Menu"
       aria-expanded="false"
       aria-controls="site-nav"
+      class="flex size-12 flex-col items-center justify-center gap-[5px] rounded-full border-[1.5px] border-line-strong lg:hidden"
     >
-      Menu
+      <span aria-hidden="true" class="h-0.5 w-5 rounded-sm bg-text"></span>
+      <span aria-hidden="true" class="h-0.5 w-5 rounded-sm bg-text"></span>
+      <span aria-hidden="true" class="h-0.5 w-3.5 rounded-sm bg-pop"></span>
     </button>
 
     <nav
       id="site-nav"
       aria-label="Main"
-      class="absolute inset-x-0 top-20 z-40 hidden border-b border-text/15 bg-ground px-4 pb-6 data-[open]:block sm:px-6 lg:static lg:block lg:border-0 lg:p-0"
+      class="absolute inset-x-0 top-full z-40 hidden border-b border-line bg-ground px-5 pb-6 data-[open]:block lg:static lg:block lg:border-0 lg:p-0"
     >
-      <ul class="flex flex-col gap-1 lg:flex-row lg:items-center lg:gap-6">
+      <ul class="flex flex-col gap-1 lg:flex-row lg:flex-wrap lg:items-center lg:gap-1">
         {
           mainNav.map((item) => (
             <li>
               <a
                 href={item.href}
                 aria-current={current === item.href ? 'page' : undefined}
-                class="block rounded py-2 font-display font-bold hover:text-accent aria-[current=page]:text-secondary lg:py-1"
+                class="block rounded py-3 font-display font-bold hover:text-accent aria-[current=page]:text-secondary lg:px-3"
               >
                 {item.label}
               </a>
             </li>
           ))
         }
-        <li class="pt-3 lg:pt-0">
-          <a
-            href={subscribeHref}
-            class="inline-block rounded bg-secondary px-4 py-2 font-display font-bold text-ground hover:bg-text"
-          >
-            Subscribe
-          </a>
-        </li>
+        {
+          showSubscribe && (
+            <li class="pt-3 lg:ml-2.5 lg:pt-0">
+              <a
+                href={subscribeHref}
+                class="inline-flex min-h-11 items-center rounded-full bg-secondary px-5 font-display font-bold text-ground hover:bg-text"
+              >
+                Subscribe
+              </a>
+            </li>
+          )
+        }
       </ul>
     </nav>
   </div>

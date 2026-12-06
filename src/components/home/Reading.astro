@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import Headline from '../Headline.astro';
+import ContentCard from '../ContentCard.astro';
+import Arrow from '../Arrow.astro';
+import Waiting from '../Waiting.astro';
+
+// The newest published item from each collection, featured ones first.
+async function pick<C extends 'explainers' | 'library' | 'feed'>(collection: C) {
+  const items = await getCollection(collection, ({ data }) => !data.draft);
+  items.sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.valueOf() - a.data.date.valueOf());
+  return items[0];
+}
+
+const [explainer, report, news] = await Promise.all([pick('explainers'), pick('library'), pick('feed')]);
+
+const formatDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const isRecent = (d: Date) => Date.now() - d.valueOf() < 14 * 24 * 60 * 60 * 1000;
+
+// Cards link to their section for now; item pages come next.
+const cards = [
+  explainer && {
+    href: '/learn',
+    data: explainer.data,
+    kind: 'learn',
+    second: explainer.data.topics[0],
+    meta: [explainer.data.source, `${explainer.data.readingTime} min read`].filter(Boolean).join(' · '),
+  },
+  report && {
+    href: '/library',
+    data: report.data,
+    kind: 'library',
+    second: report.data.format,
+    meta: report.data.source,
+  },
+  news && {
+    href: '/feed',
+    data: news.data,
+    kind: 'feed',
+    second: isRecent(news.data.date) ? 'new' : news.data.format,
+    meta: `${news.data.source} · ${formatDate(news.data.date)}`,
+  },
+].filter((c) => !!c);
+
+const missing = [
+  !explainer && { what: 'a Learn explainer', where: 'src/content/explainers/' },
+  !report && { what: 'a Library item', where: 'src/content/library/' },
+  !news && { what: 'a Feed item', where: 'src/content/feed/' },
+].filter((m) => !!m);
+
+const show = cards.length > 0 || import.meta.env.DEV;
+---
+
+{
+  show && (
+    <section class="bg-sand text-ground">
+      <div class="wrap flex flex-col gap-5 py-12 lg:gap-10 lg:py-24">
+        <div class="flex flex-wrap items-end justify-between gap-6">
+          <Headline lead="What we're" highlight="reading." on="cream" class="text-[38px] lg:text-[3.5rem]" />
+          <a href="/library" class="rounded py-2.5 font-display text-[17px] font-bold text-ground hover:underline">
+            See everything <Arrow />
+          </a>
+        </div>
+
+        <ul class="grid gap-5 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] lg:gap-6">
+          {cards.map((c) => (
+            <li class="flex">
+              <ContentCard
+                href={c.href}
+                title={c.data.title}
+                summary={c.data.summary}
+                meta={c.meta}
+                tags={[c.kind, c.second]}
+                image={c.data.image}
+                imageAlt={c.data.imageAlt}
+              />
+            </li>
+          ))}
+          {missing.map((m) => (
+            <li class="flex">
+              <Waiting what={m.what} where={m.where} class="min-h-40 w-full" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

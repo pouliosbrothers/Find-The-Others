@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import Headline from '../Headline.astro';
+
+// The homepage photo. Drop it at src/assets/photos/hero.jpg (or .jpeg/.png/.webp) and it appears here.
+const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/hero.{jpg,jpeg,png,webp}', {
+  eager: true,
+});
+const photo = Object.values(photos)[0]?.default;
+// Update this if the photo shows something different.
+const photoAlt = 'Costi Poulios';
+
+const button = 'inline-flex min-h-13 items-center justify-center rounded-full px-7 font-display text-[17px] font-bold';
+---
+
+<section class="wrap flex flex-wrap items-center gap-14 pt-10 pb-12 lg:pt-22 lg:pb-24">
+  <div class="flex min-w-0 flex-[999_1_560px] flex-col gap-5 lg:gap-7">
+    <p class="font-display text-[13px] font-bold uppercase tracking-[0.06em] text-accent lg:text-[15px]">
+      A climate field guide for young people
+    </p>
+    <Headline
+      as="h1"
+      lead="Start your climate journey"
+      highlight="here."
+      class="text-[50px] leading-[0.95] tracking-[-0.04em] lg:text-[6.25rem] lg:leading-[0.94]"
+    />
+    <p class="max-w-[620px] text-[17px] leading-relaxed text-text-soft lg:text-[1.3rem]">
+      Learn the basics, read the research that matters, follow the latest developments, and find real ways to get
+      involved.
+    </p>
+    <div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3.5">
+      <a href="/learn" class:list={[button, 'bg-secondary text-ground hover:bg-text']}>Start learning</a>
+      <a href="/story" class:list={[button, 'border-[1.5px] border-text text-text hover:bg-text hover:text-ground']}>
+        Our story
+      </a>
+    </div>
+  </div>
+
+  <div class="min-w-0 flex-[1_1_420px]">
+    {
+      photo ? (
+        <Image
+          src={photo}
+          alt={photoAlt}
+          widths={[420, 640, 900, 1200]}
+          sizes="(min-width: 64rem) 40vw, 100vw"
+          loading="eager"
+          class="h-60 w-full rounded-md object-cover lg:h-104"
+        />
+      ) : (
+        <div class="flex h-60 items-center justify-center rounded-md border-2 border-dashed border-line-strong bg-ground-raised p-6 text-center font-mono text-sm text-text-muted lg:h-104">
+          Photo coming soon
+        </div>
+      )
+    }
+  </div>
+</section>

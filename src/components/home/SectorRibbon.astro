@@ -1,0 +1,193 @@
+---
+// Large photo ribbon of the 14 topics: one sector at a time, moving on every 6 seconds like a continuous belt
+// (after Careers it carries on to Energy, never rewinding). White dots jump to any sector; arrows step through;
+// phones can swipe; a pause button stops it. It also stops on hover, keyboard focus, a background tab,
+// and for visitors who prefer reduced motion.
+// Photos: src/assets/sectors/<topic>.jpg; a plain colour shows until one exists.
+import { Image } from 'astro:assets';
+import { TOPICS, TOPIC_INFO } from '../../content/taxonomy';
+
+const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/sectors/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+});
+const photoFor = (topic: string) =>
+  Object.entries(photos).find(([path]) => path.split('/').pop()!.replace(/\.\w+$/, '') === topic)?.[1].default;
+
+const slides = TOPICS.map((topic, i) => ({ topic, ...TOPIC_INFO[topic], photo: photoFor(topic), n: i + 1 }));
+// The belt: a copy of the last slide before the first, and a copy of the first after the last,
+// so moving past either end looks continuous before the ribbon quietly resets to the real slide.
+const belt = [
+  { ...slides.at(-1)!, copy: true },
+  ...slides.map((s) => ({ ...s, copy: false })),
+  { ...slides[0], copy: true },
+];
+const roundButton =
+  'flex size-12 items-center justify-center rounded-full border-[1.5px] border-text/70 bg-ground/40 text-text backdrop-blur-sm hover:border-text hover:bg-ground/70';
+---
+
+<section
+  id="sector-ribbon"
+  aria-roledescription="carousel"
+  aria-labelledby="sectors-heading"
+  class="relative overflow-hidden bg-ground-deep"
+>
+  <h2 id="sectors-heading" class="sr-only">Topics we cover</h2>
+
+  <div
+    data-track
+    class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+  >
+    {
+      belt.map((s) => (
+        <div
+          role={s.copy ? undefined : 'group'}
+          aria-roledescription={s.copy ? undefined : 'slide'}
+          aria-label={s.copy ? undefined : `${s.n} of ${slides.length}: ${s.label}`}
+          aria-hidden={s.copy ? 'true' : undefined}
+          inert={s.copy}
+          class="relative h-[540px] w-full flex-none snap-start lg:h-[85vh] lg:min-h-[620px]"
+        >
+          {s.photo ? (
+            <Image
+              src={s.photo}
+              alt=""
+              widths={[640, 1024, 1600, 2400]}
+              sizes="100vw"
+              loading={s.n === 1 && !s.copy ? 'eager' : 'lazy'}
+              class="absolute inset-0 h-full w-full object-cover"
+            />
+          ) : (
+            <div class="absolute inset-0 bg-ground-raised" />
+          )}
+          {/* Royal-blue fade from the bottom keeps the text readable on any photo. */}
+          <div class="absolute inset-0 bg-gradient-to-t from-ground from-8% via-ground/60 via-30% to-transparent to-55%" />
+          <div class="wrap absolute inset-x-0 bottom-0 pb-28 lg:pb-32">
+            <div class="flex flex-col items-start gap-3 lg:ml-14 lg:gap-4">
+              <span class="whitespace-nowrap rounded-full border-2 border-accent bg-ground px-4 py-2 font-rounded text-2xl leading-none font-extrabold uppercase tracking-[0.01em] text-text lg:px-7 lg:py-3 lg:text-4xl">
+                {s.label}
+                <span class="text-pop">.</span>
+              </span>
+              {/* Always one line: on phones the text scales with the screen so the longest tagline still fits. */}
+              <p class="whitespace-nowrap text-[length:min(1.125rem,3.85vw)] text-text [text-shadow:0_1px_10px_rgb(10_36_114/0.85)] sm:text-lg lg:text-2xl">{s.covers}</p>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <button type="button" data-prev aria-label="Previous topic" class:list={[roundButton, 'absolute top-5 left-3 lg:top-1/2 lg:left-6 lg:-translate-y-1/2']}>
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5"><path d="M10 3 5 8l5 5"></path></svg>
+  </button>
+  <button type="button" data-next aria-label="Next topic" class:list={[roundButton, 'absolute top-5 right-3 lg:top-1/2 lg:right-6 lg:-translate-y-1/2']}>
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5"><path d="m6 3 5 5-5 5"></path></svg>
+  </button>
+
+  <div class="wrap absolute inset-x-0 bottom-0 pb-6 lg:pb-8">
+    <div class="flex items-center gap-3 lg:ml-14">
+      <button type="button" data-pause aria-pressed="false" aria-label="Pause slideshow" class:list={[roundButton, 'size-10']}>
+        <svg aria-hidden="true" viewBox="0 0 16 16" class="size-4 fill-current [[aria-pressed=true]_&]:hidden">
+          <rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect>
+        </svg>
+        <svg aria-hidden="true" viewBox="0 0 16 16" class="hidden size-4 fill-current [[aria-pressed=true]_&]:block">
+          <path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8-5.2a.8.8 0 0 0 0-1.4l-8-5.2a.8.8 0 0 0-1.2.7Z"></path>
+        </svg>
+      </button>
+      <ul class="flex flex-wrap items-center gap-0.5 sm:gap-1" aria-label="Choose a topic">
+        {
+          slides.map((s, i) => (
+            <li>
+              <button
+                type="button"
+                data-dot={i}
+                aria-label={`Show ${s.label}`}
+                aria-current={i === 0 ? 'true' : undefined}
+                class="group/dot flex h-6 items-center px-[3px] sm:px-1"
+              >
+                <span class="block h-2.5 w-2.5 rounded-full bg-text/60 shadow-[0_0_6px_rgb(10_36_114/0.6)] transition-all group-hover/dot:bg-text group-aria-[current=true]/dot:w-7 group-aria-[current=true]/dot:bg-text" />
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  const ribbon = document.getElementById('sector-ribbon');
+  const track = ribbon?.querySelector<HTMLElement>('[data-track]');
+  if (ribbon && track) {
+    const dots = [...ribbon.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const pauseButton = ribbon.querySelector<HTMLButtonElement>('[data-pause]')!;
+    const count = dots.length; // real slides; the belt has a copy at each end
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0; // 0..count-1, the real slide showing
+    let userPaused = false;
+    let hovering = false;
+    let focused = false;
+
+    const markDot = () =>
+      dots.forEach((d, n) => (n === index ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    // Belt position p: 0 is the copy of the last slide, 1..count are the real slides, count+1 is the copy of the first.
+    const jump = (p: number) => track.scrollTo({ left: p * track.clientWidth, behavior: 'auto' });
+    const position = () => Math.round(track.scrollLeft / track.clientWidth);
+
+    // After any movement settles on a copy, reset to the matching real slide without animation.
+    const settleOnBelt = () => {
+      const p = position();
+      if (p === 0) jump(count);
+      else if (p === count + 1) jump(1);
+      index = p === 0 ? count - 1 : p === count + 1 ? 0 : p - 1;
+      markDot();
+    };
+
+    // While the ribbon is moving itself, scroll events are not a swipe.
+    let moving = false;
+    let movingTimer: number | undefined;
+    const finishMove = () => {
+      moving = false;
+      clearTimeout(movingTimer);
+      settleOnBelt();
+    };
+    track.addEventListener('scrollend', () => moving && finishMove());
+
+    // i may be -1 (go back past the first) or count (go on past the last): the belt handles both.
+    const show = (i: number) => {
+      index = (i + count) % count;
+      markDot();
+      moving = true;
+      clearTimeout(movingTimer);
+      movingTimer = window.setTimeout(finishMove, 1500); // for browsers without scrollend
+      track.scrollTo({ left: (i + 1) * track.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    };
+
+    jump(1);
+    ribbon.querySelector('[data-prev]')!.addEventListener('click', () => show(index - 1));
+    ribbon.querySelector('[data-next]')!.addEventListener('click', () => show(index + 1));
+    dots.forEach((d, n) => d.addEventListener('click', () => show(n)));
+    pauseButton.addEventListener('click', () => {
+      userPaused = !userPaused;
+      pauseButton.setAttribute('aria-pressed', String(userPaused));
+    });
+
+    // Keep the dots in step when someone swipes, and loop the belt at either end.
+    let settle: number | undefined;
+    track.addEventListener('scroll', () => {
+      if (moving) return;
+      clearTimeout(settle);
+      settle = window.setTimeout(settleOnBelt, 120);
+    });
+    window.addEventListener('resize', () => jump(index + 1));
+
+    ribbon.addEventListener('mouseenter', () => (hovering = true));
+    ribbon.addEventListener('mouseleave', () => (hovering = false));
+    ribbon.addEventListener('focusin', () => (focused = true));
+    ribbon.addEventListener('focusout', () => (focused = ribbon.contains(document.activeElement)));
+
+    window.setInterval(() => {
+      if (userPaused || hovering || focused || document.hidden || reduceMotion.matches) return;
+      show(index + 1);
+    }, 6000);
+  }
+</script>

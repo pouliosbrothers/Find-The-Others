@@ -7,13 +7,16 @@ interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
+  // true: sections run edge to edge and set their own width (homepage)
+  fullWidth?: boolean;
 }
 
-const siteName = 'Poulios Brothers';
+const siteName = 'Find the Others';
 const {
   title,
-  description = 'A place for young people to start their climate journey, from brothers Costi and Leo Poulios.',
+  description = 'A place for young people to start their climate journey.',
   ogImage = '/og-default.png',
+  fullWidth = false,
 } = Astro.props;
 
 const pageTitle = title ? `${title} — ${siteName}` : siteName;
@@ -45,7 +48,7 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Poulios Brothers logo on a royal blue background" />
+    <meta property="og:image:alt" content="Find the Others logo on a royal blue background" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body class="flex min-h-screen flex-col bg-ground font-body text-text antialiased">
@@ -56,7 +59,7 @@ const ogImageUrl = new URL(ogImage, Astro.site);
       Skip to content
     </a>
     <Header />
-    <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 py-16 sm:px-6">
+    <main id="main" class:list={['w-full flex-1', !fullWidth && 'wrap py-16']}>
       <slot />
     </main>
     <Footer />

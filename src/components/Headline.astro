@@ -1,0 +1,25 @@
+---
+// Brand headline: Bricolage Grotesque 800, last word in Fraunces italic.
+// <Headline lead="Seven ways" highlight="in." />
+interface Props {
+  lead: string;
+  highlight: string;
+  as?: 'h1' | 'h2';
+  // the background the headline sits on decides the highlight colour
+  on?: 'blue' | 'cream' | 'brass';
+  id?: string;
+  class?: string;
+}
+
+const { lead, highlight, as: Tag = 'h2', on = 'blue', id, class: className = '' } = Astro.props;
+
+const highlightColor = {
+  blue: 'text-secondary',
+  cream: 'text-secondary-deep', // large text only (3.87:1 on cream)
+  brass: '',
+}[on];
+---
+
+<Tag id={id} class:list={['font-display font-extrabold leading-none tracking-[-0.035em]', className]}>
+  {lead}{' '}<span class:list={['font-highlight font-normal italic tracking-[-0.02em]', highlightColor]}>{highlight}</span>
+</Tag>

@@ -1,0 +1,26 @@
+---
+// Shows where missing content goes, on the local preview (npm run dev) only.
+// Never rendered on the live site.
+interface Props {
+  what: string;
+  where: string;
+  class?: string;
+}
+
+const { what, where, class: className = '' } = Astro.props;
+const show = import.meta.env.DEV;
+---
+
+{
+  show && (
+    <div
+      class:list={[
+        'flex flex-col justify-center gap-1 rounded-md wrap-anywhere border-2 border-dashed border-pop bg-ground-deep p-4 font-mono text-xs text-text',
+        className,
+      ]}
+    >
+      <span class="text-pop">Waiting for: {what}</span>
+      <span class="text-text-muted">{where}</span>
+    </div>
+  )
+}

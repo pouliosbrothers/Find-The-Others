@@ -6,6 +6,7 @@
 @import "@fontsource-variable/bricolage-grotesque/index.css";
 @import "@fontsource-variable/inter/index.css";
 @import "@fontsource-variable/jetbrains-mono/index.css";
+@import "@fontsource-variable/nunito/index.css";
 
 /* Brand tokens from CLAUDE.md (chosen October 21, 2026). Each one becomes a Tailwind class, e.g. bg-ground, text-secondary, font-display. */
 @theme {
@@ -21,6 +22,19 @@
   --color-accent-deep: #0B7FA8;
   --color-pop-deep: #D6246E;
 
+  /* supporting shades from the approved homepage boards (added October 28, 2026) */
+  --color-ground-deep: #06164A;   /* footer */
+  --color-ground-raised: #0F2C82; /* cards on ground */
+  --color-line: #22398A;          /* borders on ground */
+  --color-line-strong: #3B57B8;   /* tag outlines, dashed "coming soon" borders */
+  --color-text-soft: #E9E1CF;     /* warm cream: secondary text on blue */
+  --color-text-muted: #CFC3A8;    /* beige: captions, dates, metadata on blue */
+  --color-paper: #FBF8F1;         /* cards on cream */
+  --color-paper-line: #E2DACB;    /* borders on cream */
+  --color-paper-shade: #E9E2D3;   /* image placeholders on cream */
+  --color-sand: #E4DAC6;          /* background behind cards in cream sections, so cards stand out (added December 6, 2026) */
+  --color-ink-soft: #33437A;      /* soft navy: secondary text on cream */
+
   /* type (combo "C · Serif logo, bold headlines") */
   --font-logo: 'Fraunces Variable', 'Fraunces', Georgia, serif;
   --font-logo--font-variation-settings: 'WONK' 0, 'SOFT' 0;
@@ -29,6 +43,17 @@
   --font-highlight--font-variation-settings: 'WONK' 0, 'SOFT' 0;
   --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+  --font-rounded: 'Nunito Variable', 'Nunito', system-ui, sans-serif; /* topic name pills in the sector ribbon only */
+}
+
+/* Page-width container from the homepage boards: 1440px max, 20px sides on phones, 72px on desktop */
+@utility wrap {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 64rem) {
+    padding-inline: 4.5rem;
+  }
 }
 
 @layer base {

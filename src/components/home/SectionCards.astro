@@ -1,0 +1,55 @@
+---
+import Headline from '../Headline.astro';
+import Tag from '../Tag.astro';
+import Arrow from '../Arrow.astro';
+import { sections } from '../../navigation';
+---
+
+<section class="wrap flex flex-col gap-5 py-12 lg:gap-10 lg:py-24">
+  <div class="flex flex-wrap items-end justify-between gap-6">
+    <Headline lead="Seven ways" highlight="in." class="text-[38px] lg:text-[3.5rem]" />
+    <p class="hidden max-w-[460px] text-[1.1rem] text-text-soft lg:block">
+      Start wherever you like. Some sections are still being built — we're adding to them over time.
+    </p>
+  </div>
+
+  <!-- Phone: a numbered list of rows. Desktop: a grid of cards. -->
+  <ul class="flex flex-col border-t border-line lg:grid lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] lg:gap-5 lg:border-0">
+    {
+      sections.map((s, i) => (
+        <li class="flex">
+          <a
+            href={s.href}
+            class:list={[
+              'group flex w-full items-center gap-3.5 border-b border-line py-4 lg:min-h-52 lg:flex-col lg:items-stretch lg:gap-3 lg:rounded-lg lg:p-7',
+              s.soon
+                ? 'lg:border-[1.5px] lg:border-dashed lg:border-line-strong lg:bg-ground'
+                : 'lg:border lg:border-line lg:bg-ground-raised lg:hover:border-accent',
+            ]}
+          >
+            <span class="flex items-center justify-between">
+              <span class="font-mono text-xs text-accent lg:text-[13px]">{String(i + 1).padStart(2, '0')}</span>
+              {s.soon && (
+                <span class="hidden lg:inline">
+                  <Tag variant="pop">coming soon</Tag>
+                </span>
+              )}
+            </span>
+            <span
+              class:list={[
+                'font-display text-2xl font-extrabold tracking-[-0.02em] lg:text-[2rem] lg:tracking-[-0.03em]',
+                s.soon && 'text-text-soft lg:text-text',
+              ]}
+            >
+              {s.label}
+            </span>
+            <span class="hidden leading-normal text-text-soft lg:block">{s.blurb}</span>
+            <span class="ml-auto lg:hidden">
+              {s.soon ? <Tag variant="pop">soon</Tag> : <Arrow class="text-accent" />}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
