@@ -2,13 +2,13 @@
 
 *Persistent context for Claude Code. Read at the start of every coding session. Keep it tight. Update when decisions change.*
 
-Last updated: October 21, 2026 (new mission and goals; ten content collections; content model now defined in `TAXONOMY.md`; Costi and Leo profile pages replace family bios; hosting Vercel → Cloudflare; animation Framer Motion → View Transitions + CSS + Motion; brand colours, fonts, logo and homepage layout approved; project scaffolded on Astro 7 + Tailwind v4, file map updated to match). October 28, 2026: supporting colour shades added; `imageAlt` field added. December 6, 2026: Leo removed from the site; Library gains a `newsletter` format and optional `duration`. Site renamed **Find the Others** (logo "Find / the Others." and badge "FTO."); domain stays pouliosbrothers.com until a new one is bought.
+Last updated: October 21, 2026 (new mission and goals; ten content collections; content model now defined in `TAXONOMY.md`; Costi and Leo profile pages replace family bios; hosting Vercel → Cloudflare; animation Framer Motion → View Transitions + CSS + Motion; brand colours, fonts, logo and homepage layout approved; project scaffolded on Astro 7 + Tailwind v4, file map updated to match). October 28, 2026: supporting colour shades added; `imageAlt` field added. December 6, 2026: Leo removed from the site; Library gains a `newsletter` format and optional `duration`. Site renamed **Find the Others** (logo "Find / the Others." and badge "FTO."); domain stays pouliosbrothers.com until a new one is bought. Later December 6, 2026: the site moves to **fto.earth** (owned, registered at GoDaddy); pouliosbrothers.com will redirect there once fto.earth is live; email stays info@pouliosbrothers.com for now.
 
 ---
 
 ## Who we are
 
-We're the Poulios family, building **Find the Others** (for now at pouliosbrothers.com; a new domain is coming) — a destination for young people starting their environmental journey, and a showcase for Costi's own work.
+We're the Poulios family, building **Find the Others** (at fto.earth; formerly pouliosbrothers.com) — a destination for young people starting their environmental journey, and a showcase for Costi's own work.
 
 - **Costi** — 15, brother. Some Python; usually drives coding sessions.
 - **Leo** — 11, brother. Learning as we go; writes content.
@@ -41,7 +41,7 @@ Full context lives in `PROJECT_PLAN.md` (at repo root; mirrored in Notion). If s
 
 ## Current phase
 
-**Phase 1 — Minimum viable site.** Goal: clean, readable site live at `pouliosbrothers.com` with our real content: Library, Feed, and Learn first; then Costi's profile, our projects, journal, a small Library and Feed, and a few off-the-shelf Learn explainers. Plain is fine. Ugly-but-honest beats unlaunched-and-pretty.
+**Phase 1 — Minimum viable site.** Goal: clean, readable site live at `fto.earth` with our real content: Library, Feed, and Learn first; then Costi's profile, our projects, journal, a small Library and Feed, and a few off-the-shelf Learn explainers. Plain is fine. Ugly-but-honest beats unlaunched-and-pretty.
 
 Phases at a glance (details in `PROJECT_PLAN.md` section 7):
 - **Phase 1:** profiles, projects, journal, library, feed, explainers
@@ -62,7 +62,7 @@ When a task sounds out of Phase 1 scope (fancy animation, WebGL, filterable libr
 - **Content:** Markdown (MDX only when a page needs embedded components)
 - **Content structure:** Astro content collections with Zod schemas
 - **Language:** TypeScript where Astro supports it; plain JS is fine for tiny components
-- **Hosting:** Cloudflare Workers & Pages (free tier; static build, deploys from GitHub). Domain stays registered at GoDaddy, DNS managed by Cloudflare.
+- **Hosting:** Cloudflare Workers & Pages (free tier; static build, deploys from GitHub). Domains (fto.earth, pouliosbrothers.com) stay registered at GoDaddy, DNS managed by Cloudflare.
 - **Version control:** GitHub (**public repo** — the code is part of our credibility story)
 - **Analytics:** Cloudflare Web Analytics (Phase 2+)
 - **Newsletter:** Substack embed
@@ -241,7 +241,7 @@ When generating profile copy, hero copy, project descriptions, alt text, meta de
 - `PROJECT_PLAN.md` — strategic plan, phased roadmap, Revisit Later log.
 - `BRAND_BRIEF.md` — what we told the designer.
 - `TAXONOMY.md` — content types, tags, and fields.
-- Live site: [pouliosbrothers.com](https://pouliosbrothers.com) (old version until we deploy the rebuild; Find the Others moves to its own domain once bought).
+- Live site: [fto.earth](https://fto.earth) (temporary address while DNS switches: find-the-others.findtheothers.workers.dev). [pouliosbrothers.com](https://pouliosbrothers.com) shows the old site until it is redirected to fto.earth.
 
 ---
 

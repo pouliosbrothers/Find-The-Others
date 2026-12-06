@@ -1,6 +1,6 @@
 # Find the Others — Website Rebuild Project Plan
 
-*Renamed December 6, 2026: the site is now called **Find the Others** (formerly Poulios Brothers), same brand style, logo "Find / the Others." with badge "FTO.". It stays at pouliosbrothers.com until a new domain is bought; mentions of that domain below still apply until then.*
+*Renamed December 6, 2026: the site is now called **Find the Others** (formerly Poulios Brothers), same brand style, logo "Find / the Others." with badge "FTO.". Later December 6, 2026: the site moves to **fto.earth**, which the family already owns (registered at GoDaddy). Mentions of pouliosbrothers.com below are historical; it will redirect to fto.earth once fto.earth is live.*
 
 *A living document. Last updated: October 21, 2026 — mission re-scoped to a destination for young people entering the climate field; new site sections and four-phase roadmap; content taxonomy moved to `TAXONOMY.md`; Costi and Leo profile pages replace family bios; hosting moved from Vercel to Cloudflare; animation moved from Framer Motion to Astro View Transitions + CSS + Motion. See Appendix A for the updated brief.*
 
@@ -593,7 +593,10 @@ Block it on the family calendar. A recurring 90-minute Saturday morning slot com
 - [ ] Consider Every.org for tax-deductible donations.
 - [ ] Real photos for El Gouna (replace video stills).
 - [ ] El Gouna cleanup video (Vimeo, 74 seconds, from the old site's Library page: player.vimeo.com/video/1034002309): add to the El Gouna project page when the Projects page is built; needs Vimeo player support.
-- [ ] Find the Others: buy the new domain, then switch the site address (`site` in `astro.config.mjs`), set up info@ on it with Cloudflare Email Routing, and attach it to the Cloudflare site.
+- [x] Find the Others domain: use fto.earth (already owned); site address switched in `astro.config.mjs` (December 6, 2026).
+- [ ] fto.earth: add to Cloudflare, switch GoDaddy nameservers, attach to the `find-the-others` Worker (with www).
+- [ ] Redirect pouliosbrothers.com to fto.earth once fto.earth is live.
+- [ ] Optional: move email to info@fto.earth with Cloudflare Email Routing.
 - [ ] Find the Others: if the Substack web address changes, update `substackUrl` in `src/navigation.ts`.
 - [x] Find the Others: GitHub repo renamed to Find-The-Others; Cloudflare Worker renamed find-the-others, temporary address now find-the-others.findtheothers.workers.dev (December 6, 2026).
 - [ ] Cloudflare still lists the build's repo as "Poulios-Brothers": confirm the first push builds; if not, reconnect it under Worker → Settings → Builds → Manage.
