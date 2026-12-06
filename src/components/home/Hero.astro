@@ -5,8 +5,10 @@ import HeroQuote from './HeroQuote.astro';
 const button = 'inline-flex min-h-13 items-center justify-center rounded-full px-7 font-display text-[17px] font-bold';
 ---
 
-<section class="wrap flex flex-wrap items-center gap-14 pt-10 pb-12 lg:pt-22 lg:pb-24">
-  <div class="flex min-w-0 flex-[1_1_560px] flex-col gap-5 lg:gap-7">
+{/* Stacked: the headline block runs the full page width (on desktop the headline is sized to fit one line),
+    with the quote on parchment full width beneath it. */}
+<section class="wrap flex flex-col gap-12 pt-10 pb-12 lg:gap-16 lg:pt-22 lg:pb-24">
+  <div class="flex flex-col gap-5 lg:gap-7">
     <p class="font-display text-[13px] font-bold uppercase tracking-[0.06em] text-accent lg:text-[15px]">
       A climate field guide for young people
     </p>
@@ -14,9 +16,9 @@ const button = 'inline-flex min-h-13 items-center justify-center rounded-full px
       as="h1"
       lead="Start your climate journey"
       highlight="here."
-      class="text-[50px] leading-[0.95] tracking-[-0.04em] lg:text-[6.25rem] lg:leading-[0.94]"
+      class="text-[50px] leading-[0.95] tracking-[-0.04em] lg:text-[min(6.25rem,calc((min(100vw,90rem)-9rem)/14.4))] lg:leading-[0.94]"
     />
-    <p class="max-w-[620px] text-[17px] leading-relaxed text-text-soft lg:text-[1.3rem]">
+    <p class="text-[17px] leading-relaxed text-text-soft lg:text-[1.3rem]">
       Learn the basics, read the research that matters, follow the latest developments, and find real ways to get
       involved.
     </p>
@@ -28,7 +30,5 @@ const button = 'inline-flex min-h-13 items-center justify-center rounded-full px
     </div>
   </div>
 
-  <div class="min-w-0 flex-[1_1_480px]">
-    <HeroQuote />
-  </div>
+  <HeroQuote />
 </section>
