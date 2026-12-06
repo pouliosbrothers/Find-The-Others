@@ -1,5 +1,82 @@
 ---
-import PlaceholderPage from '../components/PlaceholderPage.astro';
+// Learn: beginner explainers, newest first. A PDF explainer shows the document in a viewer on its card.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Headline from '../components/Headline.astro';
+import ContentCard from '../components/ContentCard.astro';
+
+const explainers = (await getCollection('explainers', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+// Documents we host from other publishers are credited below the cards, one line per publisher.
+const listTitles = (titles: string[]) => {
+  const quoted = titles.map((t) => `“${t}”`);
+  return quoted.length < 3 ? quoted.join(' and ') : `${quoted.slice(0, -1).join(', ')}, and ${quoted.at(-1)}`;
+};
+const credits = Object.values(
+  explainers
+    .filter(({ data }) => data.pdf && data.source)
+    .reduce<Record<string, { source: string; url?: string; titles: string[] }>>((acc, { data }) => {
+      const key = data.source!;
+      acc[key] ??= { source: key, url: data.sourceUrl, titles: [] };
+      acc[key].titles.push(data.title);
+      return acc;
+    }, {}),
+);
 ---
 
-<PlaceholderPage title="Learn" intro="Beginner explainers on key climate and environmental topics." />
+<BaseLayout title="Learn" description="Beginner explainers on key climate and environmental topics." fullWidth>
+  <div class="wrap flex flex-col gap-6 py-12 lg:py-20">
+    <Headline as="h1" lead="Learn the" highlight="basics." class="text-5xl lg:text-7xl" />
+    <p class="max-w-2xl text-lg text-text-soft">
+      Clear starting points on climate and the environment: what is happening, why it matters, and what can be done.
+    </p>
+  </div>
+
+  {
+    explainers.length === 0 ? (
+      <p class="wrap pb-20 text-lg text-text-soft">The first explainers are on their way.</p>
+    ) : (
+      <section aria-label="Explainers" class="bg-sand text-ground">
+        <div class="wrap flex flex-col gap-8 py-12 lg:py-16">
+          <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {explainers.map(({ data }) => (
+              <li class="flex">
+                <ContentCard
+                  href={data.pdf ?? data.sourceUrl ?? '/learn'}
+                  title={data.title}
+                  summary={data.summary}
+                  meta={[data.source, `${data.readingTime} min read`].filter(Boolean).join(' · ')}
+                  tags={[data.pdf ? 'pdf' : 'explainer', data.topics[0], data.level]}
+                  action={data.pdf ? `Open the PDF${data.pages ? ` · ${data.pages} pages` : ''}` : undefined}
+                  image={data.image}
+                  imageAlt={data.imageAlt}
+                  summaryOnPhone
+                  pdf={data.pdf}
+                />
+              </li>
+            ))}
+          </ul>
+          {credits.length > 0 && (
+            <div class="flex flex-col gap-1 text-sm text-ink-soft">
+              {credits.map((c) => (
+                <p>
+                  {listTitles(c.titles)} {c.titles.length > 1 ? 'are' : 'is'} published by{' '}
+                  {c.url ? (
+                    <a href={c.url} class="rounded font-bold text-ground underline hover:no-underline">
+                      {c.source}
+                    </a>
+                  ) : (
+                    c.source
+                  )}
+                  , shared here with credit.
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
