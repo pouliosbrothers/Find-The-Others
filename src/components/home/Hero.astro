@@ -1,20 +1,12 @@
 ---
-import { Image } from 'astro:assets';
 import Headline from '../Headline.astro';
-
-// The homepage photo. Drop it at src/assets/photos/hero.jpg (or .jpeg/.png/.webp) and it appears here.
-const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/hero.{jpg,jpeg,png,webp}', {
-  eager: true,
-});
-const photo = Object.values(photos)[0]?.default;
-// Update this if the photo shows something different.
-const photoAlt = 'Costi Poulios';
+import HeroQuote from './HeroQuote.astro';
 
 const button = 'inline-flex min-h-13 items-center justify-center rounded-full px-7 font-display text-[17px] font-bold';
 ---
 
 <section class="wrap flex flex-wrap items-center gap-14 pt-10 pb-12 lg:pt-22 lg:pb-24">
-  <div class="flex min-w-0 flex-[999_1_560px] flex-col gap-5 lg:gap-7">
+  <div class="flex min-w-0 flex-[1_1_560px] flex-col gap-5 lg:gap-7">
     <p class="font-display text-[13px] font-bold uppercase tracking-[0.06em] text-accent lg:text-[15px]">
       A climate field guide for young people
     </p>
@@ -36,22 +28,7 @@ const button = 'inline-flex min-h-13 items-center justify-center rounded-full px
     </div>
   </div>
 
-  <div class="min-w-0 flex-[1_1_420px]">
-    {
-      photo ? (
-        <Image
-          src={photo}
-          alt={photoAlt}
-          widths={[420, 640, 900, 1200]}
-          sizes="(min-width: 64rem) 40vw, 100vw"
-          loading="eager"
-          class="h-60 w-full rounded-md object-cover lg:h-104"
-        />
-      ) : (
-        <div class="flex h-60 items-center justify-center rounded-md border-2 border-dashed border-line-strong bg-ground-raised p-6 text-center font-mono text-sm text-text-muted lg:h-104">
-          Photo coming soon
-        </div>
-      )
-    }
+  <div class="min-w-0 flex-[1_1_480px]">
+    <HeroQuote />
   </div>
 </section>

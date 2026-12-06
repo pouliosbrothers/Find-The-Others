@@ -34,6 +34,8 @@
   --color-paper-shade: #E9E2D3;   /* image placeholders on cream */
   --color-sand: #E4DAC6;          /* background behind cards in cream sections, so cards stand out (added December 6, 2026) */
   --color-ink-soft: #33437A;      /* soft navy: secondary text on cream */
+  --color-parchment-brass: #7A4A06; /* dark brass: "Find the others" on the hero parchment (5.6:1 on its pale centre); added December 6, 2026 */
+  --color-parchment-ink: #5C3A0A;   /* dark brown: the quote credit on the hero parchment; added December 6, 2026 */
 
   /* type (combo "C · Serif logo, bold headlines") */
   --font-logo: 'Fraunces Variable', 'Fraunces', Georgia, serif;
