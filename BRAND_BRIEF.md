@@ -3,6 +3,8 @@
 
 *Updated October 21, 2026 to reflect the new mission.*
 
+*Historical brief, kept as written. December 6, 2026: the site has since been renamed **Find the Others**; the brand style it led to is unchanged. Current logo and tokens live in CLAUDE.md.*
+
 ---
 
 ## At a glance
