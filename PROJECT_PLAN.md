@@ -1,4 +1,6 @@
-# Poulios Brothers — Website Rebuild Project Plan
+# Find the Others — Website Rebuild Project Plan
+
+*Renamed December 6, 2026: the site is now called **Find the Others** (formerly Poulios Brothers), same brand style, logo "Find / the Others." with badge "FTO.". It stays at pouliosbrothers.com until a new domain is bought; mentions of that domain below still apply until then.*
 
 *A living document. Last updated: October 21, 2026 — mission re-scoped to a destination for young people entering the climate field; new site sections and four-phase roadmap; content taxonomy moved to `TAXONOMY.md`; Costi and Leo profile pages replace family bios; hosting moved from Vercel to Cloudflare; animation moved from Framer Motion to Astro View Transitions + CSS + Motion. See Appendix A for the updated brief.*
 
@@ -590,6 +592,14 @@ Block it on the family calendar. A recurring 90-minute Saturday morning slot com
 - [ ] Move domain to Cloudflare Registrar.
 - [ ] Consider Every.org for tax-deductible donations.
 - [ ] Real photos for El Gouna (replace video stills).
+- [ ] El Gouna cleanup video (Vimeo, 74 seconds, from the old site's Library page: player.vimeo.com/video/1034002309): add to the El Gouna project page when the Projects page is built; needs Vimeo player support.
+- [ ] Find the Others: buy the new domain, then switch the site address (`site` in `astro.config.mjs`), set up info@ on it with Cloudflare Email Routing, and attach it to the Cloudflare site.
+- [ ] Find the Others: if the Substack web address changes, update `substackUrl` in `src/navigation.ts`.
+- [x] Find the Others: GitHub repo renamed to Find-The-Others; Cloudflare Worker renamed find-the-others, temporary address now find-the-others.findtheothers.workers.dev (December 6, 2026).
+- [ ] Cloudflare still lists the build's repo as "Poulios-Brothers": confirm the first push builds; if not, reconnect it under Worker → Settings → Builds → Manage.
+- [ ] Homepage topic ticker: tags are labels, not links, until the Library can be filtered by topic.
+- [ ] Homepage cards link to section pages; build individual item pages.
+- [ ] Show the latest Substack posts on the site (from the Substack feed) once there are a few.
 
 **Content architecture & library (from section 3.2)**
 - [ ] Set up a Notion "Library Inbox" database with the metadata model from `TAXONOMY.md`.
