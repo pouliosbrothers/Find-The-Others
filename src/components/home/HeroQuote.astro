@@ -1,13 +1,13 @@
 ---
 // The quote the site is named after, on a sheet of aged parchment drawn in SVG (no image file).
 // Each sentence group sits on its own line from 440px wide, and the text size follows the sheet's width so the
-// longest (last) line just fits, up to 36px on wide screens. Narrower than 440px (phones), the text stays at
+// longest (last) line just fits, up to 52px on wide screens. Narrower than 440px (phones), the text stays at
 // 17px and the lines wrap.
 // "Find the others." is set in the logo style: Fraunces italic in brass, a cyan bar under the whole phrase, and a
 // pink full stop. On the paper it uses the darker on-light shades so it stays readable.
 ---
 
-<figure class="relative z-0 flex min-w-0 flex-col justify-center gap-6 px-9 py-12 sm:px-14 sm:py-14 lg:gap-8 lg:px-20 lg:py-18">
+<figure class="relative z-0 flex min-w-0 flex-col justify-center gap-5 px-9 py-10 sm:px-12 sm:py-11 lg:gap-6 lg:px-16 lg:py-12">
   <div aria-hidden="true" class="absolute inset-0 -z-10 drop-shadow-[0_12px_22px_rgb(6_22_74/0.55)]">
     {/* The sheet: pale in the middle and darker towards the torn edges, with a mottled grain. */}
     <svg class="h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -33,7 +33,7 @@
     </svg>
   </div>
   <blockquote class="@container">
-    <p class="font-display text-[clamp(1.0625rem,calc(100cqi/25.8),2.25rem)] leading-[1.15] font-extrabold tracking-[-0.02em] text-ground">
+    <p class="font-display text-[clamp(1.0625rem,calc(100cqi/25.8),3.25rem)] leading-[1.15] font-extrabold tracking-[-0.02em] text-ground">
       <span class="block text-balance @min-[440px]:whitespace-nowrap">Everyone carries a piece of the puzzle.</span>{' '}
       <span class="block text-balance @min-[440px]:whitespace-nowrap">Nobody comes into your life by mere coincidence.</span>{' '}
       <span class="block text-balance @min-[440px]:whitespace-nowrap">
