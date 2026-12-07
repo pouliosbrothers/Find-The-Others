@@ -21,20 +21,21 @@ const shade: Record<PathwayGroup, string> = {
   </div>
 
   <!-- Phone: a numbered list of rows. Desktop: a grid of cards, shaded by group. -->
-  <ul class="flex flex-col border-t border-line lg:grid lg:grid-cols-2 min-[85rem]:grid-cols-4 lg:gap-5 lg:border-0">
+  <ul class="flex flex-col border-t border-line lg:grid lg:grid-cols-4 lg:gap-5 lg:border-0">
     {
       sections.map((s, i) => (
         <li class="flex">
           <a
             href={s.href}
             class:list={[
-              'group flex w-full items-center gap-3.5 border-b border-line py-4 lg:min-h-52 lg:flex-col lg:items-stretch lg:gap-3 lg:rounded-lg lg:border lg:p-7 lg:hover:border-accent',
+              'group flex w-full items-center gap-3.5 border-b border-line py-4 lg:min-h-52 lg:flex-col lg:items-stretch lg:gap-3 lg:rounded-lg lg:border lg:p-5 xl:p-7 lg:hover:border-accent',
               shade[s.group],
             ]}
           >
             <span class="font-mono text-xs text-accent lg:text-[13px]">{String(i + 1).padStart(2, '0')}</span>
-            <span class="font-display text-2xl font-extrabold tracking-[-0.02em] lg:text-[2rem] lg:tracking-[-0.03em]">
-              {s.label}
+            <span class="font-display text-2xl font-extrabold tracking-[-0.02em] lg:text-[1.5rem] lg:tracking-[-0.03em] xl:text-[1.75rem] min-[85rem]:text-[2rem]">
+              {/* Words never split mid-word (so narrow cards show "The / Non-profits", not "The Non- / profits"). */}
+              {s.label.split(' ').map((word, n) => <>{n > 0 && ' '}<span class="whitespace-nowrap">{word}</span></>)}
             </span>
             <span class="hidden leading-normal text-text-soft lg:block">{s.blurb}</span>
             <Arrow class="ml-auto text-accent lg:hidden" />
