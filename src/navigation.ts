@@ -22,18 +22,19 @@ export const mainNav: NavMenu[] = [
   {
     label: 'Find the Others',
     links: [
-      { label: 'Find the Heroes', href: '/heroes', soon: true },
-      { label: 'Find the Startups', href: '/innovation', soon: true },
-      { label: 'Find the NGOs', href: '/ngos', soon: true },
-      { label: 'Find the Projects', href: '/projects' },
+      { label: 'The Heroes', href: '/heroes', soon: true },
+      { label: 'The Startups', href: '/startups', soon: true },
+      { label: 'The Investors', href: '/investors', soon: true },
+      { label: 'The NGOs', href: '/ngos', soon: true },
+      { label: 'The Projects', href: '/climate-projects', soon: true },
     ],
   },
   {
     label: 'Get involved',
     links: [
-      { label: 'Give', href: '/give', soon: true },
+      { label: 'Donate', href: '/give', soon: true },
       { label: 'Invest', href: '/invest', soon: true },
-      { label: 'Work on a project', href: '/get-involved', soon: true },
+      { label: 'Work on a Project', href: '/get-involved', soon: true },
       { label: 'Post your project', href: '/post-your-project', soon: true },
       { label: 'Join our community', href: '/community', soon: true },
     ],
