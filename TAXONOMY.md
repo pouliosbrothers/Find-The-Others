@@ -54,6 +54,8 @@ All ten are defined now, including the ones built in later phases.
 
 `beginner` · `intermediate` · `advanced`
 
+On cards, `beginner` is shown as "explainer" (December 7, 2026). The stored value stays `beginner`.
+
 ### Approver (submissions only)
 
 `Costi` · `Spyros`

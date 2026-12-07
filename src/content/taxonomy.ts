@@ -28,6 +28,8 @@ export const REGIONS = [
 ] as const;
 
 export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
+// How a level reads on cards: "beginner" shows as "explainer" (family's choice, December 7, 2026).
+export const levelLabel = (level: (typeof LEVELS)[number]) => (level === 'beginner' ? 'explainer' : level);
 
 // Who can approve a submission (items themselves have no curator).
 export const APPROVERS = ['Costi', 'Spyros'] as const;

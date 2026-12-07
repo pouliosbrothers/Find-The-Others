@@ -41,15 +41,15 @@ export const mainNav: NavMenu[] = [
   },
 ];
 
-// "Seven ways in." cards on the homepage, in the order of the approved board.
+// "Seven ways to dig in." cards on the homepage (renamed and reordered December 7, 2026).
 export const sections: (NavItem & { blurb: string })[] = [
-  { label: 'Learn', href: '/learn', blurb: 'The basics of each climate topic and sector, explained simply.' },
-  { label: 'Library', href: '/library', blurb: 'Key reports, books, videos, podcasts, and newsletters, with our take.' },
-  { label: 'Feed', href: '/feed', blurb: 'The latest news and developments, filtered by what matters.' },
-  { label: 'Our story', href: '/story', blurb: 'Our projects, blogs, and adventures.' },
-  { label: 'Innovation', href: '/innovation', soon: true, blurb: 'The startups, investors, and people driving each sector.' },
-  { label: 'Give', href: '/give', soon: true, blurb: 'Charities, projects, and causes worth backing.' },
-  { label: 'Get involved', href: '/get-involved', soon: true, blurb: 'Projects, internships, and programmes around the world.' },
+  { label: 'The Basics', href: '/learn', blurb: 'Explainers for key climate topics.' },
+  { label: 'The Library', href: '/library', blurb: 'Key reports, books, videos, films, podcasts, and blogs.' },
+  { label: 'The Newsfeed', href: '/feed', blurb: 'The latest climate news and developments that matter.' },
+  { label: 'The Innovators', href: '/innovation', soon: true, blurb: 'The startups, investors, and people driving each sector.' },
+  { label: 'The Non-profits', href: '/give', soon: true, blurb: 'Charities, projects, and causes worth backing.' },
+  { label: 'Our Journey', href: '/story', blurb: 'Our projects, blogs, and adventures in climate.' },
+  { label: 'Your Journey', href: '/get-involved', soon: true, blurb: 'Explore projects, internships, and programmes around the world.' },
 ];
 
 // Our Substack publication. The newsletter form sends visitors to its sign-up page with their email filled in.
