@@ -63,7 +63,7 @@ const showSubscribe = substackUrl || import.meta.env.DEV;
                     <a
                       href={link.href}
                       aria-current={link.href === current ? 'page' : undefined}
-                      class="flex items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-text-soft hover:bg-ground hover:text-accent aria-[current=page]:text-secondary"
+                      class="flex items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-text-soft lg:py-1.5 hover:bg-ground hover:text-accent aria-[current=page]:text-secondary"
                     >
                       {link.label}
                       {link.soon && <span class="font-mono text-xs uppercase text-pop">soon</span>}

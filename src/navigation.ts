@@ -10,13 +10,15 @@ export const mainNav: NavMenu[] = [
   {
     label: 'Learn',
     links: [
-      { label: 'Articles', href: '/feed' },
+      { label: 'Newsfeed', href: '/feed' },
       { label: 'Basics', href: '/learn' },
-      { label: 'Newsletters and blogs', href: '/library#newsletters' },
-      { label: 'Videos', href: '/library#videos' },
-      { label: 'Our favourite stories', href: '/stories', soon: true },
+      { label: 'Blogs', href: '/library#newsletters' },
       { label: 'Podcasts', href: '/podcasts', soon: true },
+      { label: 'Videos', href: '/library#videos' },
+      { label: 'Films', href: '/films', soon: true },
+      { label: 'Books', href: '/books', soon: true },
       { label: 'Research', href: '/research', soon: true },
+      { label: 'Our favourites', href: '/favourites', soon: true },
     ],
   },
   {
@@ -51,9 +53,9 @@ export const sections: { label: string; href: string; blurb: string; group: Path
   { label: 'The Newsfeed', href: '/feed', group: 'learn', blurb: 'The latest climate news and developments that matter.' },
   { label: 'The Innovators', href: '/innovation', group: 'discover', blurb: 'The startups, investors, and people driving each sector.' },
   { label: 'The Non-profits', href: '/give', group: 'discover', blurb: 'Charities, projects, and causes worth backing.' },
-  { label: 'Our community', href: '/community', group: 'together', blurb: 'Young people around the world sharing ideas and meeting at curated events.' },
+  { label: 'Our community', href: '/community', group: 'together', blurb: 'Friends and collaborators from around the world.' },
   { label: 'Our Journey', href: '/story', group: 'together', blurb: 'Our projects, blogs, and adventures in climate.' },
-  { label: 'Your Journey', href: '/get-involved', group: 'you', blurb: 'Explore projects, internships, and programmes around the world.' },
+  { label: 'Your Journey', href: '/get-involved', group: 'you', blurb: 'Explore a career or involvement in climate.' },
 ];
 
 // Our Substack publication. The newsletter form sends visitors to its sign-up page with their email filled in.

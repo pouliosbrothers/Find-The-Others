@@ -3,12 +3,13 @@ import Headline from '../Headline.astro';
 import Arrow from '../Arrow.astro';
 import { sections, type PathwayGroup } from '../../navigation';
 
-// Desktop card shades, one per group: the usual raised blue, then faint cyan, brass, and pink tints of the ground.
+// Desktop card shades, one per group: the usual raised blue, then faint cyan and brass tints of the ground.
+// "Your Journey" is reversed: royal blue on sand, the What we're reading background (10:1 contrast).
 const shade: Record<PathwayGroup, string> = {
-  learn: 'lg:bg-ground-raised lg:border-line',
-  discover: 'lg:bg-accent/10 lg:border-accent/25',
-  together: 'lg:bg-secondary/10 lg:border-secondary/25',
-  you: 'lg:bg-pop/10 lg:border-pop/30',
+  learn: 'lg:bg-ground-raised lg:border-line lg:hover:border-accent',
+  discover: 'lg:bg-accent/10 lg:border-accent/25 lg:hover:border-accent',
+  together: 'lg:bg-secondary/10 lg:border-secondary/25 lg:hover:border-accent',
+  you: 'lg:bg-sand lg:border-sand lg:text-ground lg:hover:bg-text lg:hover:border-text',
 };
 ---
 
@@ -28,16 +29,16 @@ const shade: Record<PathwayGroup, string> = {
           <a
             href={s.href}
             class:list={[
-              'group flex w-full items-center gap-3.5 border-b border-line py-4 lg:min-h-52 lg:flex-col lg:items-stretch lg:gap-3 lg:rounded-lg lg:border lg:p-5 xl:p-7 lg:hover:border-accent',
+              'group flex w-full items-center gap-3.5 border-b border-line py-4 lg:min-h-52 lg:flex-col lg:items-stretch lg:gap-3 lg:rounded-lg lg:border lg:p-5 xl:p-7',
               shade[s.group],
             ]}
           >
-            <span class="font-mono text-xs text-accent lg:text-[13px]">{String(i + 1).padStart(2, '0')}</span>
+            <span class:list={['font-mono text-xs text-accent lg:text-[13px]', s.group === 'you' && 'lg:text-ground']}>{String(i + 1).padStart(2, '0')}</span>
             <span class="font-display text-2xl font-extrabold tracking-[-0.02em] lg:text-[1.5rem] lg:tracking-[-0.03em] xl:text-[1.75rem] min-[85rem]:text-[2rem]">
               {/* Words never split mid-word (so narrow cards show "The / Non-profits", not "The Non- / profits"). */}
               {s.label.split(' ').map((word, n) => <>{n > 0 && ' '}<span class="whitespace-nowrap">{word}</span></>)}
             </span>
-            <span class="hidden leading-normal text-text-soft lg:block">{s.blurb}</span>
+            <span class:list={['hidden leading-normal text-text-soft lg:block', s.group === 'you' && 'lg:text-ground']}>{s.blurb}</span>
             <Arrow class="ml-auto text-accent lg:hidden" />
           </a>
         </li>
