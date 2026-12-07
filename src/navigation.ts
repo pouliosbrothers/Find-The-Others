@@ -41,15 +41,19 @@ export const mainNav: NavMenu[] = [
   },
 ];
 
-// "Seven ways to dig in." cards on the homepage (renamed and reordered December 7, 2026).
-export const sections: (NavItem & { blurb: string })[] = [
-  { label: 'The Basics', href: '/learn', blurb: 'Explainers for key climate topics.' },
-  { label: 'The Library', href: '/library', blurb: 'Key reports, books, videos, films, podcasts, and blogs.' },
-  { label: 'The Newsfeed', href: '/feed', blurb: 'The latest climate news and developments that matter.' },
-  { label: 'The Innovators', href: '/innovation', soon: true, blurb: 'The startups, investors, and people driving each sector.' },
-  { label: 'The Non-profits', href: '/give', soon: true, blurb: 'Charities, projects, and causes worth backing.' },
-  { label: 'Our Journey', href: '/story', blurb: 'Our projects, blogs, and adventures in climate.' },
-  { label: 'Your Journey', href: '/get-involved', soon: true, blurb: 'Explore projects, internships, and programmes around the world.' },
+// "Exploration pathways." cards on the homepage (December 7, 2026). `group` sets each card's shade:
+// learn (1-3), discover (4-5), together (6-7), you (8).
+export type PathwayGroup = 'learn' | 'discover' | 'together' | 'you';
+
+export const sections: { label: string; href: string; blurb: string; group: PathwayGroup }[] = [
+  { label: 'The Basics', href: '/learn', group: 'learn', blurb: 'Explainers for key climate topics.' },
+  { label: 'The Library', href: '/library', group: 'learn', blurb: 'Key reports, books, videos, films, podcasts, and blogs.' },
+  { label: 'The Newsfeed', href: '/feed', group: 'learn', blurb: 'The latest climate news and developments that matter.' },
+  { label: 'The Innovators', href: '/innovation', group: 'discover', blurb: 'The startups, investors, and people driving each sector.' },
+  { label: 'The Non-profits', href: '/give', group: 'discover', blurb: 'Charities, projects, and causes worth backing.' },
+  { label: 'Our community', href: '/community', group: 'together', blurb: 'Young people around the world sharing ideas and meeting at curated events.' },
+  { label: 'Our Journey', href: '/story', group: 'together', blurb: 'Our projects, blogs, and adventures in climate.' },
+  { label: 'Your Journey', href: '/get-involved', group: 'you', blurb: 'Explore projects, internships, and programmes around the world.' },
 ];
 
 // Our Substack publication. The newsletter form sends visitors to its sign-up page with their email filled in.
