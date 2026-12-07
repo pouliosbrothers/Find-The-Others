@@ -3,14 +3,41 @@
 
 export type NavItem = { label: string; href: string; soon?: boolean };
 
-export const mainNav: NavItem[] = [
-  { label: 'Our story', href: '/story' },
-  { label: 'Learn', href: '/learn' },
-  { label: 'Library', href: '/library' },
-  { label: 'Feed', href: '/feed' },
-  { label: 'Innovation', href: '/innovation', soon: true },
-  { label: 'Give', href: '/give', soon: true },
-  { label: 'Get involved', href: '/get-involved', soon: true },
+// The header's three drop-down menus (December 7, 2026).
+export type NavMenu = { label: string; links: NavItem[] };
+
+export const mainNav: NavMenu[] = [
+  {
+    label: 'Learn',
+    links: [
+      { label: 'Articles', href: '/feed' },
+      { label: 'Basics', href: '/learn' },
+      { label: 'Newsletters and blogs', href: '/library#newsletters' },
+      { label: 'Videos', href: '/library#videos' },
+      { label: 'Our favourite stories', href: '/stories', soon: true },
+      { label: 'Podcasts', href: '/podcasts', soon: true },
+      { label: 'Research', href: '/research', soon: true },
+    ],
+  },
+  {
+    label: 'Find the Others',
+    links: [
+      { label: 'Find the Heroes', href: '/heroes', soon: true },
+      { label: 'Find the Startups', href: '/innovation', soon: true },
+      { label: 'Find the NGOs', href: '/ngos', soon: true },
+      { label: 'Find the Projects', href: '/projects' },
+    ],
+  },
+  {
+    label: 'Get involved',
+    links: [
+      { label: 'Give', href: '/give', soon: true },
+      { label: 'Invest', href: '/invest', soon: true },
+      { label: 'Work on a project', href: '/get-involved', soon: true },
+      { label: 'Post your project', href: '/post-your-project', soon: true },
+      { label: 'Join our community', href: '/community', soon: true },
+    ],
+  },
 ];
 
 // "Seven ways in." cards on the homepage, in the order of the approved board.
