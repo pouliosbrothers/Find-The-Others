@@ -78,7 +78,7 @@ const library = defineCollection({
   schema: ({ image }) =>
     base(image).extend({
       format: z.enum(['report', 'paper', 'book', 'video', 'podcast', 'data', 'newsletter']),
-      duration: z.number().int().positive().optional(), // minutes, for videos and podcasts
+      duration: z.number().int().positive().optional(), // minutes: running time for videos and podcasts, reading time for reports and papers
       source: z.string(),
       sourceUrl: z.url(),
       level,

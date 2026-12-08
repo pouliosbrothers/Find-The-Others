@@ -1,5 +1,46 @@
 ---
-import PlaceholderPage from '../components/PlaceholderPage.astro';
+// Research: the reports and papers in the Library, newest first. Cards link to the publisher's own copy.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Headline from '../components/Headline.astro';
+import ContentCard from '../components/ContentCard.astro';
+import { levelLabel } from '../content/taxonomy';
+
+const items = (
+  await getCollection('library', ({ data }) => !data.draft && (data.format === 'report' || data.format === 'paper'))
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<PlaceholderPage title="Research" intro="Seminal reports and papers on climate and the environment, with our take." soon />
+<BaseLayout title="Research" description="Key reports and papers on climate and the environment, chosen by us." fullWidth>
+  <div class="wrap flex flex-col gap-6 py-12 lg:py-20">
+    <Headline as="h1" lead="The" highlight="research." class="text-5xl lg:text-7xl" />
+    <p class="max-w-2xl text-lg text-text-soft">
+      Key reports and papers on climate and the environment, chosen by us.
+    </p>
+  </div>
+
+  {
+    items.length === 0 ? (
+      <p class="wrap pb-20 text-lg text-text-soft">The first reports are on their way.</p>
+    ) : (
+      <div class="bg-sand text-ground">
+        <ul class="wrap grid gap-5 py-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 lg:py-16">
+          {items.map(({ data }) => (
+            <li class="flex">
+              <ContentCard
+                href={data.sourceUrl}
+                title={data.title}
+                summary={data.summary}
+                meta={[data.source, data.duration && `${data.duration} min read`].filter(Boolean).join(' · ')}
+                tags={[data.format, data.topics[0], levelLabel(data.level)]}
+                image={data.image}
+                imageAlt={data.imageAlt}
+                summaryOnPhone
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</BaseLayout>

@@ -43,17 +43,6 @@ const titleClass = 'font-display text-[22px] font-extrabold leading-tight tracki
 ---
 
 <Root href={hasViewer ? undefined : href} class:list={[shell, !hasViewer && 'hover:border-ground']}>
-  {
-    image && !hasViewer && (
-      <Image
-        src={image}
-        alt={imageAlt ?? ''}
-        widths={[400, 640, 900]}
-        sizes="(min-width: 64rem) 30vw, 100vw"
-        class="h-40 w-full object-cover lg:h-48"
-      />
-    )
-  }
   <span class="flex flex-1 flex-col gap-2.5 p-5 lg:gap-3 lg:p-6">
     <span class="flex flex-wrap gap-2">
       {
@@ -73,6 +62,20 @@ const titleClass = 'font-display text-[22px] font-extrabold leading-tight tracki
     }
     <span class:list={['text-[15px] leading-normal text-ink-soft', !summaryOnPhone && 'hidden lg:block']}>{summary}</span>
     {meta && <span class="font-mono text-xs text-ink-soft">{meta}</span>}
+    {
+      /* The picture sits at the bottom of the card, where videos and PDFs go. */
+      image && !hasViewer && (
+        <span class="mt-auto block w-full overflow-hidden rounded-md">
+          <Image
+            src={image}
+            alt={imageAlt ?? ''}
+            widths={[400, 640, 900]}
+            sizes="(min-width: 64rem) 30vw, 100vw"
+            class="aspect-[8/5] w-full object-cover"
+          />
+        </span>
+      )
+    }
     {
       youtubeId && (
         <span class="mt-auto block aspect-video w-full overflow-hidden rounded-md bg-ground">

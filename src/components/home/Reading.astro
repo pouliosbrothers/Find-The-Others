@@ -5,16 +5,20 @@ import ContentCard from '../ContentCard.astro';
 import Arrow from '../Arrow.astro';
 import Waiting from '../Waiting.astro';
 
-// The newest published item from each collection, featured ones first.
-async function pick<C extends 'explainers' | 'library' | 'feed'>(collection: C) {
+// Published items from a collection, featured ones first, then newest.
+async function ranked<C extends 'explainers' | 'library' | 'feed'>(collection: C) {
   const items = await getCollection(collection, ({ data }) => !data.draft);
-  items.sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.valueOf() - a.data.date.valueOf());
-  return items[0];
+  return items.sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.valueOf() - a.data.date.valueOf());
 }
 
-const [explainer, report, news] = await Promise.all([pick('explainers'), pick('library'), pick('feed')]);
+// One Learn explainer, two Library items (e.g. a featured report and the newest post), and one Feed item.
+const [[explainer], libraryItems, [news]] = await Promise.all([ranked('explainers'), ranked('library'), ranked('feed')]);
+const libraryPicks = libraryItems.slice(0, 2);
 
 const formatDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+// "25 min read" for reports and papers, "19 min" for videos and podcasts.
+const readTime = (d: { format: string; duration?: number }) =>
+  d.duration ? (d.format === 'report' || d.format === 'paper' ? `${d.duration} min read` : `${d.duration} min`) : undefined;
 const isRecent = (d: Date) => Date.now() - d.valueOf() < 14 * 24 * 60 * 60 * 1000;
 
 // Cards link to their section for now; item pages come next.
@@ -26,13 +30,14 @@ const cards = [
     second: explainer.data.topics[0],
     meta: [explainer.data.source, `${explainer.data.readingTime} min read`].filter(Boolean).join(' · '),
   },
-  report && {
-    href: '/library',
-    data: report.data,
+  ...libraryPicks.map((item) => ({
+    // Reports and papers live in Research; everything else in the Library.
+    href: item.data.format === 'report' || item.data.format === 'paper' ? '/research' : '/library',
+    data: item.data,
     kind: 'library',
-    second: report.data.format,
-    meta: report.data.source,
-  },
+    second: item.data.format,
+    meta: [item.data.source, readTime(item.data)].filter(Boolean).join(' · '),
+  })),
   news && {
     href: '/feed',
     data: news.data,
@@ -44,7 +49,7 @@ const cards = [
 
 const missing = [
   !explainer && { what: 'a Learn explainer', where: 'src/content/explainers/' },
-  !report && { what: 'a Library item', where: 'src/content/library/' },
+  libraryPicks.length === 0 && { what: 'a Library item', where: 'src/content/library/' },
   !news && { what: 'a Feed item', where: 'src/content/feed/' },
 ].filter((m) => !!m);
 

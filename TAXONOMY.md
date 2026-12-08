@@ -112,7 +112,7 @@ kind: blog | adventure | essay
 ### `library`
 ```yaml
 format: report | paper | book | video | podcast | data | newsletter
-duration: 19               # minutes, optional (videos and podcasts)
+duration: 19               # minutes, optional (running time for videos and podcasts; reading time for reports and papers)
 source: "IPCC"         # publisher / channel
 sourceUrl: "…"
 level: beginner | intermediate | advanced
