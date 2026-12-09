@@ -1,5 +1,158 @@
 ---
-import PlaceholderPage from '../components/PlaceholderPage.astro';
+// The Investors: climate funds we follow, A to Z, each with its logo, a one-line description, and its website.
+// Content lives in src/content/innovators/ (kind: investor). Logos are the funds' own, from their websites.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Headline from '../components/Headline.astro';
+import Tag from '../components/Tag.astro';
+import TopicFilters from '../components/TopicFilters.astro';
+import { topicTag } from '../content/taxonomy';
+
+const investors = (await getCollection('innovators', ({ data }) => !data.draft && data.kind === 'investor')).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title, 'en', { sensitivity: 'base', numeric: true }),
+);
+
+// Kinds of investor, shown as tags under the tagline. Each kind with funds has its own list below.
+// Corporate venture arms (investorType: corporate) are Corporate Ventures; every other fund is Venture Capital.
+const kinds = [
+  { id: 'venture-capital', label: 'Venture Capital', heading: 'Venture capital', funds: investors.filter((f) => f.data.investorType !== 'corporate') },
+  { id: 'corporate-ventures', label: 'Corporate Ventures', heading: 'Corporate ventures', funds: investors.filter((f) => f.data.investorType === 'corporate') },
+  { id: 'private-equity', label: 'Private Equity', heading: 'Private equity', funds: [] },
+  { id: 'accelerators', label: 'Accelerators', heading: 'Accelerators', funds: [] },
+  { id: 'impact-investors', label: 'Impact Investors', heading: 'Impact investors', funds: [] },
+  { id: 'foundations', label: 'Foundations', heading: 'Foundations', funds: [] },
+];
+// Which kind each fund belongs to, for the tags' show/hide.
+const kindOf = (data: (typeof investors)[number]['data']) => kinds.find((k) => k.funds.some((f) => f.data === data))!.id;
+const kindTag = 'inline-block whitespace-nowrap border px-3 py-1 font-mono text-sm';
+
+const stageLabel = { seed: 'seed', 'series-a-b': 'series A/B', growth: 'growth', debt: 'debt', 'all-stages': 'all stages' } as const;
+
+// "Breakthrough Energy Ventures" -> "BE", "1GT Climate Fund" -> "1GT": for funds without a usable logo.
+const initials = (name: string) => {
+  const words = name
+    .replace(/\(.*?\)/g, '')
+    .split(/\s+/)
+    .filter((w) => /^[A-Za-z0-9]/.test(w));
+  if (/\d/.test(words[0] ?? '')) return words[0].slice(0, 3).toUpperCase();
+  return words
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('');
+};
 ---
 
-<PlaceholderPage title="The Investors" intro="The funds and backers putting money behind climate solutions." soon />
+<BaseLayout title="The Investors" description="The climate investors backing innovators in energy, water, food, oceans, and more." fullWidth>
+  <div class="wrap flex flex-col gap-6 py-12 lg:py-20">
+    <Headline as="h1" lead="The" highlight="investors." class="text-5xl lg:text-7xl" />
+    <p class="max-w-2xl text-lg text-text-soft">
+      The climate investors backing innovators in energy, water, food, oceans, and more. Each one links to the fund's own website.
+    </p>
+    {/*
+      Kinds of investor. Each tag with funds switches its list on or off, and more than one can be on.
+      The page opens on Venture Capital. Without JavaScript the tags do nothing and every list shows.
+      Kinds with no funds yet are greyed out.
+    */}
+    <div role="group" aria-label="Show investors by kind" class="flex flex-wrap gap-2" data-kind-tags>
+      {kinds.map((k) =>
+        k.funds.length > 0 ? (
+          <button
+            type="button"
+            data-kind={k.id}
+            aria-pressed={k.id === 'venture-capital' ? 'true' : 'false'}
+            class={`${kindTag} border-text text-text hover:bg-ground-raised aria-pressed:bg-text aria-pressed:text-ground`}
+          >
+            {k.label}
+          </button>
+        ) : (
+          <span class={`${kindTag} border-line-strong text-text-muted`}>
+            {k.label}
+            <span class="sr-only"> (coming soon)</span>
+          </span>
+        ),
+      )}
+    </div>
+  </div>
+
+  {
+    investors.length === 0 ? (
+      <p class="wrap pb-20 text-lg text-text-soft">The first investors are on their way.</p>
+    ) : (
+      <div class="bg-sand text-ground">
+        <div class="wrap py-10 lg:py-16">
+          <TopicFilters
+            items={investors.map((it) => it.data)}
+            noun={['investor', 'investors']}
+            label="Filter investors by topic"
+            class="mb-6 lg:mb-8"
+          />
+          {/* One A-to-Z list of every fund; the kind tags above show or hide funds by kind. */}
+          <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4" data-topic-items>
+            {investors.map(({ data }) => (
+              <li class="flex" data-topics={data.topics.join(' ')} data-kind={kindOf(data)}>
+                <a
+                  href={data.website}
+                  class="group flex w-full flex-col overflow-hidden rounded-lg border border-paper-line bg-paper text-ground shadow-[0_1px_2px_rgb(10_36_114/0.08),0_6px_16px_rgb(10_36_114/0.07)] hover:border-ground"
+                >
+                  {/* The logo is decorative: the fund's name is printed just below it. */}
+                  <span
+                    class:list={[
+                      'flex h-28 items-center justify-center border-b border-paper-line px-8',
+                      data.logoOnDark || !data.logo ? 'bg-ground' : 'bg-white',
+                    ]}
+                  >
+                    {data.logo ? (
+                      <Image src={data.logo} alt="" height={112} class="max-h-14 w-auto max-w-full object-contain" />
+                    ) : (
+                      <span class="font-display text-4xl font-extrabold tracking-[-0.02em] text-secondary" aria-hidden="true">
+                        {initials(data.title)}
+                      </span>
+                    )}
+                  </span>
+                  <span class="flex flex-1 flex-col gap-2.5 p-5">
+                    <span class="font-display text-xl font-extrabold leading-tight tracking-[-0.01em] group-hover:underline">
+                      {data.title}
+                    </span>
+                    <span class="text-[15px] leading-normal text-ink-soft">{data.summary}</span>
+                    <span class="font-mono text-xs text-ink-soft">
+                      {[data.hq, data.investStages?.map((s) => stageLabel[s]).join(', ')].filter(Boolean).join(' · ')}
+                    </span>
+                    <span class="mt-auto flex flex-wrap gap-1.5 pt-1">
+                      {data.topics.map((t) => (
+                        <Tag variant="outline">{topicTag(t)}</Tag>
+                      ))}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    )
+  }
+</BaseLayout>
+
+<script>
+  // Investor kind tags: show only the funds whose kind tag is on. More than one can be on; at least one stays on.
+  // A link to /investors#corporate-ventures opens with just that kind on.
+  const tags = [...document.querySelectorAll<HTMLButtonElement>('[data-kind-tags] [data-kind]')];
+  const funds = [...document.querySelectorAll<HTMLElement>('[data-topic-items] li[data-kind]')];
+  const update = () => {
+    const on = new Set(tags.filter((t) => t.getAttribute('aria-pressed') === 'true').map((t) => t.dataset.kind));
+    funds.forEach((li) => li.toggleAttribute('data-topic-off', !on.has(li.dataset.kind)));
+    document.dispatchEvent(new Event('topicfilters:refresh'));
+  };
+  const start = tags.find((t) => `#${t.dataset.kind}` === location.hash);
+  if (start) tags.forEach((t) => t.setAttribute('aria-pressed', String(t === start)));
+  tags.forEach((t) =>
+    t.addEventListener('click', () => {
+      const pressed = t.getAttribute('aria-pressed') === 'true';
+      if (pressed && tags.filter((x) => x.getAttribute('aria-pressed') === 'true').length === 1) return;
+      t.setAttribute('aria-pressed', String(!pressed));
+      update();
+    }),
+  );
+  update();
+</script>

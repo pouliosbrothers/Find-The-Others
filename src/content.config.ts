@@ -120,6 +120,11 @@ const innovators = defineCollection({
       hq: z.string(), // City, Country
       founded: z.number().int().optional(), // YYYY
       stage: z.enum(['pre-seed', 'seed', 'series-a', 'growth', 'public']).optional(), // startups only
+      // Added December 9, 2026 for the Investors page:
+      logo: image().optional(), // the organisation's own logo, from its website
+      logoOnDark: z.boolean().default(false), // true for a white logo, shown on a royal blue tile
+      investorType: z.enum(['venture', 'corporate', 'infrastructure', 'accelerator', 'network']).optional(), // investors only
+      investStages: z.array(z.enum(['seed', 'series-a-b', 'growth', 'debt', 'all-stages'])).optional(), // investors only
     }).refine(...altRule),
 });
 

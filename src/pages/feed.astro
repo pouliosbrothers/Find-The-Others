@@ -7,7 +7,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Headline from '../components/Headline.astro';
 import ContentCard from '../components/ContentCard.astro';
-import { TOPICS, topicTag } from '../content/taxonomy';
+import TopicFilters from '../components/TopicFilters.astro';
+import { topicTag } from '../content/taxonomy';
 
 const items = (await getCollection('feed', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
@@ -18,13 +19,6 @@ const shortDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', m
 // The format, then the first two topics (every story is tagged water plus its main sector).
 const tagsFor = (d: (typeof items)[number]['data']) => [d.format, ...d.topics.slice(0, 2).map(topicTag)];
 
-// Topic filters: every taxonomy topic that has at least one story, in TAXONOMY.md order, with a count.
-const filters = TOPICS.map((t) => ({ topic: t, count: items.filter((it) => it.data.topics.includes(t)).length })).filter(
-  (f) => f.count > 0,
-);
-const chip =
-  // Same look as the tags on the stories: outlined, and solid when chosen.
-  'whitespace-nowrap border border-ground px-2 py-px font-mono text-xs leading-snug text-ground hover:bg-paper aria-pressed:bg-ground aria-pressed:text-text';
 ---
 
 <BaseLayout title="Newsfeed" description="The latest climate news and articles we think are worth your time." fullWidth>
@@ -41,22 +35,13 @@ const chip =
     ) : (
       <div class="bg-sand text-ground">
         <div class="wrap py-10 lg:grid lg:grid-cols-12 lg:gap-x-10 lg:py-16">
-          {/* Filters need JavaScript, so they stay hidden until the script runs. */}
-          <div class="mb-6 flex flex-col gap-3 lg:col-span-12 lg:mb-8" data-feed-filters hidden>
-            <div role="group" aria-label="Filter stories by topic" class="flex flex-wrap gap-1.5">
-              <button type="button" class={chip} data-filter="" aria-pressed="true">
-                all <span class="opacity-70">{items.length}</span>
-              </button>
-              {filters.map((f) => (
-                <button type="button" class={chip} data-filter={f.topic} aria-pressed="false">
-                  {topicTag(f.topic)} <span class="opacity-70">{f.count}</span>
-                </button>
-              ))}
-            </div>
-            {/* Not shown on screen; tells screen readers how many stories the filter left. */}
-            <p class="sr-only" aria-live="polite" data-feed-count></p>
-          </div>
-          <ul class="divide-y divide-paper-line border-y border-paper-line lg:col-span-7" data-feed-list>
+          <TopicFilters
+            items={items.map((it) => it.data)}
+            noun={['story', 'stories']}
+            label="Filter stories by topic"
+            class="mb-6 lg:col-span-12 lg:mb-8"
+          />
+          <ul class="divide-y divide-paper-line border-y border-paper-line lg:col-span-7" data-feed-list data-topic-items>
             {items.map(({ data }, i) => (
               <li data-topics={data.topics.join(' ')}>
                 <a
@@ -137,39 +122,13 @@ const chip =
       row.addEventListener('focus', () => show(row));
     });
 
-    // Topic filters. The chosen topic goes in the address (e.g. /feed#water) so a filtered list can be shared.
-    const bar = document.querySelector<HTMLElement>('[data-feed-filters]');
-    const count = document.querySelector<HTMLElement>('[data-feed-count]');
-    const buttons = [...(bar?.querySelectorAll<HTMLButtonElement>('[data-filter]') ?? [])];
-    const valid = new Set(buttons.map((b) => b.dataset.filter));
-    const apply = (topic: string) => {
-      if (!valid.has(topic)) topic = '';
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === topic)));
-      let shown = 0;
-      let first: HTMLElement | undefined;
-      rows.forEach((row) => {
-        const li = row.closest('li')!;
-        const match = !topic || li.dataset.topics!.split(' ').includes(topic);
-        li.hidden = !match;
-        if (match) {
-          shown++;
-          first ??= row;
-        }
-      });
-      if (first) show(first);
-      const label = buttons.find((b) => b.dataset.filter === topic)?.firstChild?.textContent?.trim();
-      if (count) count.textContent = topic ? `${shown} ${shown === 1 ? 'story' : 'stories'} tagged ${label}` : '';
-    };
-    if (bar) {
-      bar.hidden = false;
-      buttons.forEach((b) =>
-        b.addEventListener('click', () => {
-          const topic = b.dataset.filter!;
-          history.replaceState(null, '', topic ? `#${topic}` : location.pathname);
-          apply(topic);
-        }),
-      );
-      apply(decodeURIComponent(location.hash.slice(1)));
-    }
+    // When the topic filters change the list, move the panel to the first story still showing.
+    list.addEventListener('topicfilter', (e) => {
+      const first = (e as CustomEvent<{ first?: HTMLElement }>).detail.first;
+      const row = first?.querySelector<HTMLElement>('[data-preview]');
+      if (row) show(row);
+    });
+    const firstShown = rows.find((r) => !r.closest('li')!.hidden);
+    if (firstShown) show(firstShown);
   }
 </script>

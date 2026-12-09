@@ -1,0 +1,102 @@
+---
+// Topic filter tags with counts, used on the Newsfeed and the Investors page.
+// Shows every taxonomy topic that at least one item has, in TAXONOMY.md order.
+// Filters the <li data-topics="..."> items inside every element marked [data-topic-items].
+// A list inside a [data-topic-section] hides that whole section when the filter leaves it empty.
+// Items marked [data-topic-off] by the page (e.g. an investor kind that's switched off) stay hidden and don't count;
+// a page that changes those fires "topicfilters:refresh" on document so the counts follow.
+// The chosen topic goes in the address (e.g. /feed#water) so a filtered list can be shared.
+// After filtering, it fires a "topicfilter" event on each list with its first visible item,
+// so a page can react (the Newsfeed moves its preview panel there).
+// The tags need JavaScript, so they stay hidden until the script runs.
+import { TOPICS, topicTag } from '../content/taxonomy';
+
+type Topic = (typeof TOPICS)[number];
+
+interface Props {
+  items: { topics: readonly Topic[] }[];
+  noun: [string, string]; // e.g. ['story', 'stories'], for the screen reader count
+  label: string; // e.g. "Filter stories by topic"
+  class?: string;
+}
+
+const { items, noun, label, class: className = '' } = Astro.props;
+
+const filters = TOPICS.map((t) => ({ topic: t, count: items.filter((it) => it.topics.includes(t)).length })).filter(
+  (f) => f.count > 0,
+);
+const chip =
+  // Same look as the tags on the cards: outlined, and solid when chosen.
+  'whitespace-nowrap border border-ground px-2 py-px font-mono text-xs leading-snug text-ground hover:bg-paper aria-pressed:bg-ground aria-pressed:text-text';
+---
+
+<div class:list={['flex flex-col gap-3', className]} data-topic-filters data-noun={noun.join('|')} hidden>
+  <div role="group" aria-label={label} class="flex flex-wrap gap-1.5">
+    <button type="button" class={chip} data-filter="" aria-pressed="true">
+      all <span class="opacity-70" data-count>{items.length}</span>
+    </button>
+    {
+      filters.map((f) => (
+        <button type="button" class={chip} data-filter={f.topic} aria-pressed="false">
+          {topicTag(f.topic)} <span class="opacity-70" data-count>{f.count}</span>
+        </button>
+      ))
+    }
+  </div>
+  {/* Not shown on screen; tells screen readers how many items the filter left. */}
+  <p class="sr-only" aria-live="polite" data-topic-count></p>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-topic-filters]');
+  const lists = [...document.querySelectorAll<HTMLElement>('[data-topic-items]')];
+  if (bar && lists.length) {
+    const [one, many] = (bar.dataset.noun ?? 'item|items').split('|');
+    const count = bar.querySelector<HTMLElement>('[data-topic-count]');
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const valid = new Set(buttons.map((b) => b.dataset.filter));
+    let current = '';
+    const inScope = (li: HTMLElement) => !li.hasAttribute('data-topic-off');
+    const has = (li: HTMLElement, topic: string) => !topic || li.dataset.topics!.split(' ').includes(topic);
+    // Recount each tag over the items in scope; hide tags with nothing to show (unless chosen).
+    const recount = () => {
+      const all = lists.flatMap((l) => [...l.querySelectorAll<HTMLElement>('li[data-topics]')]).filter(inScope);
+      buttons.forEach((b) => {
+        const n = all.filter((li) => has(li, b.dataset.filter!)).length;
+        const el = b.querySelector('[data-count]');
+        if (el) el.textContent = String(n);
+        b.hidden = n === 0 && b.dataset.filter !== '' && b.dataset.filter !== current;
+      });
+    };
+    const apply = (topic: string) => {
+      if (!valid.has(topic)) topic = '';
+      current = topic;
+      recount();
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === topic)));
+      let total = 0;
+      lists.forEach((list) => {
+        const shown = [...list.querySelectorAll<HTMLElement>('li[data-topics]')].filter((li) => {
+          const match = inScope(li) && has(li, topic);
+          li.hidden = !match;
+          return match;
+        });
+        total += shown.length;
+        const section = list.closest<HTMLElement>('[data-topic-section]');
+        if (section) section.hidden = shown.length === 0;
+        list.dispatchEvent(new CustomEvent('topicfilter', { detail: { first: shown[0] } }));
+      });
+      const tag = buttons.find((b) => b.dataset.filter === topic)?.firstChild?.textContent?.trim();
+      if (count) count.textContent = topic ? `${total} ${total === 1 ? one : many} tagged ${tag}` : '';
+    };
+    bar.hidden = false;
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const topic = b.dataset.filter!;
+        history.replaceState(null, '', topic ? `#${topic}` : location.pathname);
+        apply(topic);
+      }),
+    );
+    document.addEventListener('topicfilters:refresh', () => apply(current));
+    apply(decodeURIComponent(location.hash.slice(1)));
+  }
+</script>
