@@ -21,6 +21,14 @@ export const COUNTRIES: Record<string, { code: string; name: string; also?: stri
   China: { code: 'cn', name: 'China' },
   Bermuda: { code: 'bm', name: 'Bermuda' },
   Belgium: { code: 'be', name: 'Belgium' },
+  // Added December 9, 2026 with the accelerators:
+  India: { code: 'in', name: 'India' },
+  Denmark: { code: 'dk', name: 'Denmark' },
+  UAE: { code: 'ae', name: 'United Arab Emirates', also: 'UAE Emirates' },
+  Singapore: { code: 'sg', name: 'Singapore' },
+  Israel: { code: 'il', name: 'Israel' },
+  'South Korea': { code: 'kr', name: 'South Korea', also: 'Korea' },
+  'Saudi Arabia': { code: 'sa', name: 'Saudi Arabia', also: 'KSA' },
 };
 
 // "Paris, France" -> { city: "Paris", country: { code: "fr", name: "France" } }. An empty HQ gives nulls.

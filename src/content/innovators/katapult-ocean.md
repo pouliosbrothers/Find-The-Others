@@ -8,6 +8,7 @@ kind: investor
 website: https://www.katapultocean.com
 hq: "Oslo, Norway"
 investorType: venture
+alsoInvestorType: accelerator
 investStages: [seed]
 logo: ../../assets/innovators/katapult-ocean.svg
 ---

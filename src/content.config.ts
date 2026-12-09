@@ -124,6 +124,8 @@ const innovators = defineCollection({
       logo: image().optional(), // the organisation's own logo, from its website
       logoOnDark: z.boolean().default(false), // true for a white logo, shown on a royal blue tile
       investorType: z.enum(['venture', 'corporate', 'private-equity', 'infrastructure', 'accelerator', 'network']).optional(), // investors only
+      // Added December 9, 2026: a second kind, so a fund shows under two tags (e.g. a venture fund that also runs an accelerator).
+      alsoInvestorType: z.enum(['venture', 'corporate', 'private-equity', 'infrastructure', 'accelerator', 'network']).optional(),
       investStages: z.array(z.enum(['seed', 'series-a-b', 'growth', 'debt', 'all-stages'])).optional(), // investors only
     }).refine(...altRule),
 });

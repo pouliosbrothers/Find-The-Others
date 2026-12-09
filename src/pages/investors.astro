@@ -22,17 +22,18 @@ const investors = (await getCollection('innovators', ({ data }) => !data.draft &
 // are Growth Equity / PE, real asset and infrastructure investors (infrastructure) are Real Assets / Infra;
 // every other fund is Venture Capital.
 const kinds = [
-  { id: 'venture-capital', label: 'Venture Capital', heading: 'Venture capital', funds: investors.filter((f) => !['corporate', 'private-equity', 'infrastructure'].includes(f.data.investorType ?? '')) },
+  { id: 'venture-capital', label: 'Venture Capital', heading: 'Venture capital', funds: investors.filter((f) => !['corporate', 'private-equity', 'infrastructure', 'accelerator'].includes(f.data.investorType ?? '')) },
   { id: 'corporate-ventures', label: 'Corporate Ventures', heading: 'Corporate ventures', funds: investors.filter((f) => f.data.investorType === 'corporate') },
   { id: 'private-equity', label: 'Growth Equity / PE', heading: 'Growth equity and private equity', funds: investors.filter((f) => f.data.investorType === 'private-equity') },
   { id: 'real-assets', label: 'Real Assets / Infra', heading: 'Real assets and infrastructure', funds: investors.filter((f) => f.data.investorType === 'infrastructure') },
-  { id: 'accelerators', label: 'Accelerators', heading: 'Accelerators', funds: [] },
+  { id: 'accelerators', label: 'Accelerators', heading: 'Accelerators', funds: investors.filter((f) => f.data.investorType === 'accelerator' || f.data.alsoInvestorType === 'accelerator') },
   { id: 'impact-investors', label: 'Impact Investors', heading: 'Impact investors', funds: [] },
   { id: 'foundations', label: 'Foundations', heading: 'Foundations', funds: [] },
   { id: 'catalytic', label: 'Catalytic', heading: 'Catalytic capital', funds: [] }, // added December 9, 2026
 ];
 // Which kind each fund belongs to, for the tags' show/hide.
-const kindOf = (data: (typeof investors)[number]['data']) => kinds.find((k) => k.funds.some((f) => f.data === data))!.id;
+// A fund can sit under two kinds (alsoInvestorType), so this can give two ids, separated by a space.
+const kindOf = (data: (typeof investors)[number]['data']) => kinds.filter((k) => k.funds.some((f) => f.data === data)).map((k) => k.id).join(' ');
 const kindTag = 'inline-block whitespace-nowrap border px-3 py-1 font-mono text-sm';
 
 const hqOf = (d: { hq?: string; title: string }) => splitHq(d.hq, d.title);
@@ -154,7 +155,7 @@ const initials = (name: string) => {
   const funds = [...document.querySelectorAll<HTMLElement>('[data-topic-items] li[data-kind]')];
   const update = () => {
     const on = new Set(tags.filter((t) => t.getAttribute('aria-pressed') === 'true').map((t) => t.dataset.kind));
-    funds.forEach((li) => li.toggleAttribute('data-topic-off', !on.has(li.dataset.kind)));
+    funds.forEach((li) => li.toggleAttribute('data-topic-off', !li.dataset.kind!.split(' ').some((k) => on.has(k))));
     document.dispatchEvent(new Event('topicfilters:refresh'));
   };
   const start = tags.find((t) => `#${t.dataset.kind}` === location.hash);

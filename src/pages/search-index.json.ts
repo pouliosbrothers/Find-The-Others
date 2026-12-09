@@ -5,7 +5,7 @@ import { splitHq } from '../content/countries';
 import { topicTag } from '../content/taxonomy';
 
 const kindLabel = (t?: string) =>
-  ({ corporate: 'Corporate Ventures', 'private-equity': 'Growth Equity / PE', infrastructure: 'Real Assets / Infra' })[t ?? ''] ?? 'Venture Capital';
+  ({ corporate: 'Corporate Ventures', 'private-equity': 'Growth Equity / PE', infrastructure: 'Real Assets / Infra', accelerator: 'Accelerator' })[t ?? ''] ?? 'Venture Capital';
 const stageLabel: Record<string, string> = { seed: 'seed', 'series-a-b': 'series A/B', growth: 'growth', debt: 'debt', 'all-stages': 'all stages' };
 const topicWords = (topics: string[]) => topics.flatMap((t) => [t.replace(/-/g, ' '), topicTag(t as never)]);
 
@@ -27,7 +27,7 @@ export async function GET() {
       .filter((e) => e.data.kind === 'investor')
       .map(({ id, data }) => {
         const { city, country } = splitHq(data.hq, data.title);
-        const kind = kindLabel(data.investorType);
+        const kind = [kindLabel(data.investorType), data.alsoInvestorType && kindLabel(data.alsoInvestorType)].filter(Boolean).join(" ");
         return {
           k: 'Investor',
           t: data.title,
