@@ -62,7 +62,7 @@ When a task sounds out of Phase 1 scope (fancy animation, WebGL, filterable libr
 - **Content:** Markdown (MDX only when a page needs embedded components)
 - **Content structure:** Astro content collections with Zod schemas
 - **Language:** TypeScript where Astro supports it; plain JS is fine for tiny components
-- **Hosting:** Cloudflare Workers & Pages (free tier; static build, deploys from GitHub). Since December 9, 2026 the `@astrojs/cloudflare` adapter is on: every page is still prebuilt, and only `src/pages/api/*` runs as code (`prerender = false`). Settings in `wrangler.jsonc`. Domains (fto.earth, pouliosbrothers.com) stay registered at GoDaddy, DNS managed by Cloudflare.
+- **Hosting:** Cloudflare Workers & Pages (free tier; static build, deploys from GitHub). Since December 9, 2026 the `@astrojs/cloudflare` adapter is on: every page is still prebuilt, and only `src/pages/api/*` runs as code (`prerender = false`). Settings in `wrangler.jsonc`. Cloudflare's build must run **Build command** `npm run build`, then **Deploy command** `npx wrangler deploy` (set in the Worker's Settings → Build). Domains (fto.earth, pouliosbrothers.com) stay registered at GoDaddy, DNS managed by Cloudflare.
 - **Version control:** GitHub (**public repo** — the code is part of our credibility story)
 - **Analytics:** Cloudflare Web Analytics (Phase 2+)
 - **Newsletter:** Substack embed

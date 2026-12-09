@@ -1,11 +1,16 @@
 // Cloudflare settings for the site (December 9, 2026).
 // Secrets (BETTER_AUTH_SECRET, RESEND_API_KEY) are NOT here: they live in Cloudflare's secret settings,
 // and locally in .dev.vars, which git ignores.
+// Cloudflare's build must run `npm run build` first (Build command setting), then `npx wrangler deploy`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "find-the-others",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  // The adapter's entry point; at build time Astro writes the real deploy settings to dist/server/wrangler.json,
+  // which `wrangler deploy` then uses.
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "assets": { "binding": "ASSETS", "directory": "./dist/client" },
   "d1_databases": [
     {
       "binding": "DB",
