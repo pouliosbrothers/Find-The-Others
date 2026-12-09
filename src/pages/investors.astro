@@ -10,6 +10,8 @@ import TopicFilters from '../components/TopicFilters.astro';
 import { topicTag } from '../content/taxonomy';
 import FavouriteHeart from '../components/FavouriteHeart.astro';
 import { accountsEnabled, favKey } from '../lib/accounts';
+import CountryFlag from '../components/CountryFlag.astro';
+import { splitHq } from '../content/countries';
 
 const investors = (await getCollection('innovators', ({ data }) => !data.draft && data.kind === 'investor')).sort((a, b) =>
   a.data.title.localeCompare(b.data.title, 'en', { sensitivity: 'base', numeric: true }),
@@ -27,11 +29,13 @@ const kinds = [
   { id: 'accelerators', label: 'Accelerators', heading: 'Accelerators', funds: [] },
   { id: 'impact-investors', label: 'Impact Investors', heading: 'Impact investors', funds: [] },
   { id: 'foundations', label: 'Foundations', heading: 'Foundations', funds: [] },
+  { id: 'catalytic', label: 'Catalytic', heading: 'Catalytic capital', funds: [] }, // added December 9, 2026
 ];
 // Which kind each fund belongs to, for the tags' show/hide.
 const kindOf = (data: (typeof investors)[number]['data']) => kinds.find((k) => k.funds.some((f) => f.data === data))!.id;
 const kindTag = 'inline-block whitespace-nowrap border px-3 py-1 font-mono text-sm';
 
+const hqOf = (d: { hq?: string; title: string }) => splitHq(d.hq, d.title);
 const stageLabel = { seed: 'seed', 'series-a-b': 'series A/B', growth: 'growth', debt: 'debt', 'all-stages': 'all stages' } as const;
 
 // "Breakthrough Energy Ventures" -> "BE", "1GT Climate Fund" -> "1GT": for funds without a usable logo.
@@ -120,8 +124,10 @@ const initials = (name: string) => {
                       {data.title}
                     </span>
                     <span class="text-[15px] leading-normal text-ink-soft">{data.summary}</span>
-                    <span class="font-mono text-xs text-ink-soft">
-                      {[data.hq, data.investStages?.map((s) => stageLabel[s]).join(', ')].filter(Boolean).join(' · ')}
+                    {/* The country shows as its flag, with the HQ city to its right (December 9, 2026). */}
+                    <span class="flex flex-wrap items-center gap-x-1.5 font-mono text-xs text-ink-soft">
+                      {hqOf(data).country && <CountryFlag code={hqOf(data).country!.code} name={hqOf(data).country!.name} />}
+                      {[hqOf(data).city, data.investStages?.map((s) => stageLabel[s]).join(', ')].filter(Boolean).join(' · ')}
                     </span>
                     <span class="mt-auto flex flex-wrap gap-1.5 pt-1">
                       {data.topics.map((t) => (

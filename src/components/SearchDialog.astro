@@ -1,0 +1,37 @@
+---
+// The search box (December 9, 2026): opened by the magnifying glass in the header, or "/" from anywhere.
+// Searches every card on the site (investors, Newsfeed, Library, Research, Learn) as you type.
+---
+
+<dialog
+  id="search"
+  aria-label="Search Find the Others"
+  class="mx-auto mt-16 mb-auto w-[min(42rem,calc(100%-2rem))] rounded-xl border border-paper-line bg-paper p-0 text-ground shadow-[0_24px_48px_rgb(6_22_74/0.45)] backdrop:bg-ground-deep/70 lg:mt-24"
+>
+  <form method="dialog" role="search" class="flex items-center gap-3 border-b border-paper-line px-4 lg:px-5" data-search-form>
+    <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 shrink-0 fill-none stroke-ink-soft stroke-2" stroke-linecap="round">
+      <circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" />
+    </svg>
+    <label for="search-input" class="sr-only">Search investors, news, research, and more</label>
+    <input
+      id="search-input"
+      type="search"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Search investors, news, research…"
+      aria-describedby="search-count"
+      class="min-h-14 w-full bg-transparent text-lg outline-none placeholder:text-ink-soft"
+      data-search-input
+    />
+    <button type="button" data-search-close aria-label="Close search" class="-mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-paper-shade">
+      <svg viewBox="0 0 16 16" aria-hidden="true" class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round"><path d="m3 3 10 10M13 3 3 13" /></svg>
+    </button>
+  </form>
+  <p id="search-count" aria-live="polite" class="px-4 pt-3 font-mono text-xs text-ink-soft empty:hidden lg:px-5" data-search-count></p>
+  <ul class="max-h-[60vh] overflow-y-auto p-2" data-search-results></ul>
+</dialog>
+
+<script>
+  import { initSearch } from '../scripts/search';
+  initSearch();
+</script>

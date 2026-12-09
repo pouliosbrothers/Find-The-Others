@@ -1,0 +1,16 @@
+---
+// A small country flag (December 9, 2026). Its alt text is the country's name, so screen readers say "France";
+// hovering shows the name too. The thin border keeps white parts of a flag visible on cream.
+import { FLAGS } from '../content/flags';
+
+interface Props {
+  code: string; // ISO code, e.g. "fr"
+  name: string; // e.g. "France"
+}
+
+const { code, name } = Astro.props;
+const src = FLAGS[code];
+if (!src) throw new Error(`No flag file for "${code}": add it to src/content/flags.ts`);
+---
+
+<img src={src} alt={name} title={name} width="16" height="12" loading="lazy" class="inline-block h-3 w-4 shrink-0 rounded-[2px] object-cover ring-1 ring-ink-soft/25" />

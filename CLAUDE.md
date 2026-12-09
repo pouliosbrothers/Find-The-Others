@@ -124,7 +124,7 @@ Tailwind v4 has no `tailwind.config.mjs`: brand colours and fonts live in the `@
 
 **`TAXONOMY.md` is the source of truth** for every collection, tag, and field. Enforce it via Zod in `src/content.config.ts`. Quick reference:
 
-- **Topics** (1 primary + up to 3): `energy`, `water`, `blue-economy`, `nature`, `agrifood`, `circular-economy`, `built-environment`, `transport`, `industry`, `adaptation`, `policy`, `finance`, `philanthropy`, `careers`. Emissions and carbon removal are tagged by sector. On cards, `built-environment` shows as "built" (display only, via `topicTag()` in `taxonomy.ts`; December 9, 2026). Feed items gain an optional `duration` (reading time in minutes), shown on Newsfeed rows in place of tags (December 9, 2026). Innovators gain optional `logo`, `logoOnDark`, `investorType` (`private-equity` added the same day; tags on the page: Venture Capital, Corporate Ventures, Growth Equity / PE (`private-equity`), Real Assets / Infra (`infrastructure`), plus Accelerators, Impact Investors, and Foundations to come), and `investStages`; The Investors page (`/investors`) lists the funds marked FTO reel in the family's Notion funds tracker, with each fund's own logo downloaded from its website (family approved, December 9, 2026). Only public facts come from the tracker; its notes, contacts, and LPs never go on the site.
+- **Topics** (1 primary + up to 3): `energy`, `water`, `blue-economy`, `nature`, `agrifood`, `circular-economy`, `built-environment`, `transport`, `industry`, `adaptation`, `policy`, `finance`, `philanthropy`, `careers`. Emissions and carbon removal are tagged by sector. On cards, `built-environment` shows as "built" (display only, via `topicTag()` in `taxonomy.ts`; December 9, 2026). Feed items gain an optional `duration` (reading time in minutes), shown on Newsfeed rows in place of tags (December 9, 2026). Innovators gain optional `logo`, `logoOnDark`, `investorType` (`private-equity` added the same day; tags on the page: Venture Capital, Corporate Ventures, Growth Equity / PE (`private-equity`), Real Assets / Infra (`infrastructure`), plus Accelerators, Impact Investors, Foundations, and Catalytic to come), and `investStages`; The Investors page (`/investors`) lists the funds marked FTO reel in the family's Notion funds tracker, with each fund's own logo downloaded from its website (family approved, December 9, 2026). Only public facts come from the tracker; its notes, contacts, and LPs never go on the site.
 - **Regions:** `global`, `europe`, `americas`, `asia`, `middle-east`, `global-south`.
 - **Level:** `beginner`, `intermediate`, `advanced`.
 - **No curator or last-reviewed date** on items (removed December 6, 2026); cards show the content's source. `Costi` and `Spyros` remain only as approvers of submissions. Leo is no longer part of the site.
@@ -136,6 +136,12 @@ One deliberate gap from `TAXONOMY.md`: `submissions` has no `contactEmail` field
 Use exactly these vocabularies. **Don't invent new tags without updating `TAXONOMY.md` first.** Consistent taxonomy now = filterable library later.
 
 Submissions: nothing auto-publishes, everything is approved by us, and young people's contact details are never shown on the site.
+
+---
+
+## Search
+
+*Added December 9, 2026.* A magnifying glass in the header (between the menus and Subscribe; beside the menu button on phones), or "/" anywhere, opens a search box. It searches every card: investors, Newsfeed, Library, Research, and Learn. The index is `/search-index.json`, built ahead of time by `src/pages/search-index.json.ts` and loaded only when search first opens. Investors match on city and country, including other names in `src/content/countries.ts` (e.g. "United Kingdom", "Britain"). A new collection page should add its items to the index. HQ countries must be listed in `countries.ts`, or the build stops with a message naming the missing one. On investor tiles the country shows as a small flag (alt text and tooltip give its name) with the HQ city to its right; flag files come from the `flag-icons` package (MIT, added December 9, 2026), and a new country also needs a line in `src/content/flags.ts`. Never use emoji flags.
 
 ---
 
