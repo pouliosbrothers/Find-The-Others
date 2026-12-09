@@ -8,7 +8,7 @@ kind: investor
 website: https://www.sdclgroup.com/
 hq: "London, UK"
 founded: 2007
-investorType: infrastructure
+investorType: infrastructure  # Real Assets / Infra, the family's choice (December 9, 2026)
 investStages: [growth]
 logo: ../../assets/innovators/sdcl.svg
 ---

@@ -8,7 +8,7 @@ kind: investor
 website: https://www.nephila.com/
 hq: "Bermuda"
 founded: 1997
-investorType: infrastructure
+investorType: infrastructure  # Real Assets / Infra, the family's choice (December 9, 2026)
 investStages: [debt]
 logo: ../../assets/innovators/nephila-capital.svg
 logoOnDark: true

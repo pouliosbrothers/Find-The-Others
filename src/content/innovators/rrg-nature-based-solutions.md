@@ -7,7 +7,7 @@ regions: [global, europe, americas]
 kind: investor
 website: https://rrgnbs.com/
 hq: "Los Angeles, USA"
-investorType: venture
+investorType: infrastructure  # Real Assets / Infra, the family's choice (December 9, 2026)
 investStages: [growth]
 logo: ../../assets/innovators/rrg-nature-based-solutions.svg
 logoOnDark: true

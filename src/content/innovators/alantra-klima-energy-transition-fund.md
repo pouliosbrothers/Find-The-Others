@@ -7,7 +7,7 @@ regions: [europe, americas]
 kind: investor
 website: https://www.alantra.com/what-we-do/alternative-asset-management/energy/energy-transition/
 hq: "Madrid, Spain"
-investorType: venture
+investorType: private-equity  # Growth Equity / PE, the family's choice (December 9, 2026)
 investStages: [growth]
 logo: ../../assets/innovators/alantra-klima-energy-transition-fund.svg
 ---

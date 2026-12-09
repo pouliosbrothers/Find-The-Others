@@ -7,7 +7,7 @@ regions: [europe, americas]
 kind: investor
 website: https://www.astartecp.com/
 hq: "London, UK"
-investorType: infrastructure
+investorType: infrastructure  # Real Assets / Infra, the family's choice (December 9, 2026)
 investStages: [series-a-b]
 logo: ../../assets/innovators/astarte.png
 logoOnDark: true

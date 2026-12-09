@@ -8,7 +8,7 @@ kind: investor
 website: https://ecosystempartners.com/
 hq: "USA"
 founded: 2006
-investorType: venture
+investorType: infrastructure  # Real Assets / Infra, the family's choice (December 9, 2026)
 investStages: [growth]
 logo: ../../assets/innovators/ecosystem-investment-partners.svg
 ---

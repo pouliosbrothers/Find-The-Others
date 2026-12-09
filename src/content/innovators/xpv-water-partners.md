@@ -7,7 +7,7 @@ regions: [americas]
 kind: investor
 website: https://xpvwaterpartners.com/
 hq: "Toronto, Canada"
-investorType: venture
+investorType: private-equity  # Growth Equity / PE, the family's choice (December 9, 2026)
 investStages: [growth]
 logo: ../../assets/innovators/xpv-water-partners.svg
 ---

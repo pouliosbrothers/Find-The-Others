@@ -7,7 +7,7 @@ regions: [global-south]
 kind: investor
 website: https://climatefundmanagers.com/
 hq: "The Hague, Netherlands"
-investorType: venture
+investorType: infrastructure  # Real Assets / Infra, the family's choice (December 9, 2026)
 investStages: [growth]
 logo: ../../assets/innovators/climate-fund-managers.png
 logoOnDark: true

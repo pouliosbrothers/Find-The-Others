@@ -7,6 +7,6 @@ regions: [americas, europe]
 kind: investor
 website: https://www.morganstanley.com/im/en-us/financial-advisor/investment-ideas/the-1gt-fund.html
 hq: "New York, USA"
-investorType: infrastructure
+investorType: private-equity  # Growth Equity / PE, the family's choice (December 9, 2026)
 investStages: [growth]
 ---

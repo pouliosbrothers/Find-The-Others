@@ -7,7 +7,7 @@ regions: [americas, global]
 kind: investor
 website: https://rrgcapitalmanagement.com/
 hq: "Los Angeles, USA"
-investorType: infrastructure
+investorType: infrastructure  # Real Assets / Infra, the family's choice (December 9, 2026)
 investStages: [growth]
 logo: ../../assets/innovators/rrg-capital-management.png
 logoOnDark: true

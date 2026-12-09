@@ -7,6 +7,6 @@ regions: [americas, global]
 kind: investor
 website: https://vision-ridge.com/
 hq: "Boulder, USA"
-investorType: venture
+investorType: infrastructure  # Real Assets / Infra, the family's choice (December 9, 2026)
 investStages: [growth]
 ---

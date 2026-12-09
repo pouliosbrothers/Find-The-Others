@@ -7,7 +7,7 @@ regions: [global, americas]
 kind: investor
 website: https://www.fullcycle.com
 hq: "Los Angeles, USA"
-investorType: venture
+investorType: private-equity  # Growth Equity / PE, the family's choice (December 9, 2026)
 investStages: [growth]
 logo: ../../assets/innovators/fullcycle.svg
 ---

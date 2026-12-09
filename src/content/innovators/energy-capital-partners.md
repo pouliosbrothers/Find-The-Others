@@ -8,5 +8,5 @@ kind: investor
 website: https://www.ecpgp.com
 hq: "Summit, USA"
 founded: 2005
-investorType: venture
+investorType: private-equity  # Growth Equity / PE, the family's choice (December 9, 2026)
 ---

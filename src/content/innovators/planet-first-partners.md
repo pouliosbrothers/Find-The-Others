@@ -7,7 +7,7 @@ regions: [europe, americas]
 kind: investor
 website: https://www.planetfirst.partners/
 hq: "London, UK"
-investorType: venture
+investorType: private-equity  # Growth Equity / PE, the family's choice (December 9, 2026)
 investStages: [series-a-b, growth]
 logo: ../../assets/innovators/planet-first-partners.svg
 logoOnDark: true

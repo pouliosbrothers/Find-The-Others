@@ -8,7 +8,7 @@ kind: investor
 website: https://www.swen-cp.fr/
 hq: "Paris, France"
 founded: 2008
-investorType: venture
+investorType: private-equity  # Growth Equity / PE, the family's choice (December 9, 2026)
 investStages: [growth]
 logo: ../../assets/innovators/swen-capital-partners.svg
 logoOnDark: true

@@ -7,7 +7,7 @@ regions: [americas, global]
 kind: investor
 website: https://www.s2ginvestments.com/
 hq: "Chicago, USA"
-investorType: venture
+investorType: private-equity  # Growth Equity / PE, the family's choice (December 9, 2026)
 investStages: [all-stages]
 logo: ../../assets/innovators/s2g-investments.svg
 ---

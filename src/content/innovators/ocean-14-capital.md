@@ -7,6 +7,6 @@ regions: [global, europe]
 kind: investor
 website: https://ocean14capital.com/
 hq: "London, UK"
-investorType: venture
+investorType: private-equity  # Growth Equity / PE, the family's choice (December 9, 2026)
 investStages: [growth]
 ---

@@ -7,7 +7,7 @@ regions: [global]
 kind: investor
 website: https://allaboard.vc/
 hq: "USA"
-investorType: venture
+investorType: private-equity  # Growth Equity / PE, the family's choice (December 9, 2026)
 investStages: [growth]
 logo: ../../assets/innovators/all-aboard-fund.webp
 logoOnDark: true

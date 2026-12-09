@@ -7,6 +7,6 @@ regions: [europe]
 kind: investor
 website: https://eqtgroup.com/about/scaleup-europe
 hq: ""
-investorType: venture
+investorType: private-equity  # Growth Equity / PE, the family's choice (December 9, 2026)
 investStages: [series-a-b, growth]
 ---
