@@ -118,7 +118,7 @@ Tailwind v4 has no `tailwind.config.mjs`: brand colours and fonts live in the `@
 
 **`TAXONOMY.md` is the source of truth** for every collection, tag, and field. Enforce it via Zod in `src/content.config.ts`. Quick reference:
 
-- **Topics** (1 primary + up to 3): `energy`, `water`, `blue-economy`, `nature`, `agrifood`, `circular-economy`, `built-environment`, `transport`, `industry`, `adaptation`, `policy`, `finance`, `philanthropy`, `careers`. Emissions and carbon removal are tagged by sector.
+- **Topics** (1 primary + up to 3): `energy`, `water`, `blue-economy`, `nature`, `agrifood`, `circular-economy`, `built-environment`, `transport`, `industry`, `adaptation`, `policy`, `finance`, `philanthropy`, `careers`. Emissions and carbon removal are tagged by sector. On cards, `built-environment` shows as "built" (display only, via `topicTag()` in `taxonomy.ts`; December 9, 2026). Feed items gain an optional `duration` (reading time in minutes), shown on Newsfeed rows in place of tags (December 9, 2026).
 - **Regions:** `global`, `europe`, `americas`, `asia`, `middle-east`, `global-south`.
 - **Level:** `beginner`, `intermediate`, `advanced`.
 - **No curator or last-reviewed date** on items (removed December 6, 2026); cards show the content's source. `Costi` and `Spyros` remain only as approvers of submissions. Leo is no longer part of the site.

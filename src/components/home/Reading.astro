@@ -4,6 +4,7 @@ import Headline from '../Headline.astro';
 import ContentCard from '../ContentCard.astro';
 import Arrow from '../Arrow.astro';
 import Waiting from '../Waiting.astro';
+import { topicTag } from '../../content/taxonomy';
 
 // Published items from a collection, featured ones first, then newest.
 async function ranked<C extends 'explainers' | 'library' | 'feed'>(collection: C) {
@@ -27,7 +28,7 @@ const cards = [
     href: '/learn',
     data: explainer.data,
     kind: 'learn',
-    second: explainer.data.topics[0],
+    second: topicTag(explainer.data.topics[0]),
     meta: [explainer.data.source, `${explainer.data.readingTime} min read`].filter(Boolean).join(' · '),
   },
   ...libraryPicks.map((item) => ({

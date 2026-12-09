@@ -92,6 +92,7 @@ const feed = defineCollection({
       format: z.enum(['news', 'article', 'announcement', 'event']),
       source: z.string(),
       sourceUrl: z.url(),
+      duration: z.number().int().positive().optional(), // reading time in minutes
     }).refine(...altRule),
 });
 

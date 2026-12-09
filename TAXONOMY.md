@@ -123,6 +123,7 @@ level: beginner | intermediate | advanced
 format: news | article | announcement | event
 source: "Carbon Brief"
 sourceUrl: "…"
+duration: 9               # reading time in minutes, optional (added December 9, 2026; shown on Newsfeed rows)
 ```
 
 ### `explainers` (Learn)

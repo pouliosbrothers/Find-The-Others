@@ -1,5 +1,175 @@
 ---
-import PlaceholderPage from '../components/PlaceholderPage.astro';
+// Newsfeed: news and articles we've picked, newest first, as a compact list.
+// Rows show the date, headline, source, and reading time; the tags are on the cards.
+// On wide screens, hovering over (or tabbing to) a row shows its full card in a panel that stays in view.
+// Every row links to the original story, so the list works without the panel (and without JavaScript).
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Headline from '../components/Headline.astro';
+import ContentCard from '../components/ContentCard.astro';
+import { TOPICS, topicTag } from '../content/taxonomy';
+
+const items = (await getCollection('feed', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const longDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const shortDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+// The format, then the first two topics (every story is tagged water plus its main sector).
+const tagsFor = (d: (typeof items)[number]['data']) => [d.format, ...d.topics.slice(0, 2).map(topicTag)];
+
+// Topic filters: every taxonomy topic that has at least one story, in TAXONOMY.md order, with a count.
+const filters = TOPICS.map((t) => ({ topic: t, count: items.filter((it) => it.data.topics.includes(t)).length })).filter(
+  (f) => f.count > 0,
+);
+const chip =
+  // Same look as the tags on the stories: outlined, and solid when chosen.
+  'whitespace-nowrap border border-ground px-2 py-px font-mono text-xs leading-snug text-ground hover:bg-paper aria-pressed:bg-ground aria-pressed:text-text';
 ---
 
-<PlaceholderPage title="Feed" intro="The latest news and developments, with our take." />
+<BaseLayout title="Newsfeed" description="The latest climate news and articles we think are worth your time." fullWidth>
+  <div class="wrap flex flex-col gap-6 py-12 lg:py-20">
+    <Headline as="h1" lead="The" highlight="newsfeed." class="text-5xl lg:text-7xl" />
+    <p class="max-w-2xl text-lg text-text-soft">
+      The latest climate news and articles we think are worth your time. Each one opens on the publisher's site.
+    </p>
+  </div>
+
+  {
+    items.length === 0 ? (
+      <p class="wrap pb-20 text-lg text-text-soft">The first stories are on their way.</p>
+    ) : (
+      <div class="bg-sand text-ground">
+        <div class="wrap py-10 lg:grid lg:grid-cols-12 lg:gap-x-10 lg:py-16">
+          {/* Filters need JavaScript, so they stay hidden until the script runs. */}
+          <div class="mb-6 flex flex-col gap-3 lg:col-span-12 lg:mb-8" data-feed-filters hidden>
+            <div role="group" aria-label="Filter stories by topic" class="flex flex-wrap gap-1.5">
+              <button type="button" class={chip} data-filter="" aria-pressed="true">
+                all <span class="opacity-70">{items.length}</span>
+              </button>
+              {filters.map((f) => (
+                <button type="button" class={chip} data-filter={f.topic} aria-pressed="false">
+                  {topicTag(f.topic)} <span class="opacity-70">{f.count}</span>
+                </button>
+              ))}
+            </div>
+            {/* Not shown on screen; tells screen readers how many stories the filter left. */}
+            <p class="sr-only" aria-live="polite" data-feed-count></p>
+          </div>
+          <ul class="divide-y divide-paper-line border-y border-paper-line lg:col-span-7" data-feed-list>
+            {items.map(({ data }, i) => (
+              <li data-topics={data.topics.join(' ')}>
+                <a
+                  href={data.sourceUrl}
+                  data-preview={i}
+                  class="group flex flex-col gap-1.5 px-2 py-4 hover:bg-paper focus-visible:bg-paper lg:data-active:bg-paper sm:flex-row sm:gap-5 lg:px-4"
+                >
+                  <time datetime={data.date.toISOString().slice(0, 10)} class="shrink-0 pt-1 font-mono text-xs text-ink-soft sm:w-24">
+                    {shortDate(data.date)}
+                  </time>
+                  <span class="flex min-w-0 flex-col gap-1.5">
+                    <span class="font-display text-lg font-extrabold leading-snug tracking-[-0.01em] group-hover:underline lg:text-xl">
+                      {data.title}
+                    </span>
+                    <span class="text-[15px] leading-normal text-ink-soft lg:hidden">{data.summary}</span>
+                    <span class="font-mono text-xs text-ink-soft">
+                      {[data.source, data.duration && `${data.duration} min read`].filter(Boolean).join(' · ')}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          {/* The preview panel repeats what the rows already say, so screen readers and the keyboard skip it. */}
+          <div class="hidden lg:col-span-5 lg:block" aria-hidden="true">
+            <div class="sticky top-24" data-feed-panel>
+              {items.map(({ data }, i) => (
+                <div data-card={i} hidden={i !== 0} class="motion-safe:animate-[fade-in_150ms_ease-out]">
+                  <ContentCard
+                    href={data.sourceUrl}
+                    title={data.title}
+                    summary={data.summary}
+                    meta={[data.source, longDate(data.date), data.duration && `${data.duration} min read`].filter(Boolean).join(' · ')}
+                    tags={tagsFor(data)}
+                    image={data.image}
+                    imageAlt={data.imageAlt}
+                    action="Read the story"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+</BaseLayout>
+
+<style is:global>
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+</style>
+
+<script>
+  // Show the hovered or focused row's card in the panel; the last one stays until another row takes over.
+  const list = document.querySelector<HTMLElement>('[data-feed-list]');
+  const panel = document.querySelector<HTMLElement>('[data-feed-panel]');
+  if (list && panel) {
+    panel.querySelectorAll('a').forEach((a) => a.setAttribute('tabindex', '-1'));
+    const cards = [...panel.querySelectorAll<HTMLElement>('[data-card]')];
+    const rows = [...list.querySelectorAll<HTMLElement>('[data-preview]')];
+    let current = '0';
+    rows[0]?.setAttribute('data-active', '');
+    const show = (row: HTMLElement) => {
+      const i = row.dataset.preview!;
+      if (i === current) return;
+      current = i;
+      cards.forEach((c) => (c.hidden = c.dataset.card !== i));
+      rows.forEach((r) => r.toggleAttribute('data-active', r === row));
+    };
+    rows.forEach((row) => {
+      row.addEventListener('mouseenter', () => show(row));
+      row.addEventListener('focus', () => show(row));
+    });
+
+    // Topic filters. The chosen topic goes in the address (e.g. /feed#water) so a filtered list can be shared.
+    const bar = document.querySelector<HTMLElement>('[data-feed-filters]');
+    const count = document.querySelector<HTMLElement>('[data-feed-count]');
+    const buttons = [...(bar?.querySelectorAll<HTMLButtonElement>('[data-filter]') ?? [])];
+    const valid = new Set(buttons.map((b) => b.dataset.filter));
+    const apply = (topic: string) => {
+      if (!valid.has(topic)) topic = '';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === topic)));
+      let shown = 0;
+      let first: HTMLElement | undefined;
+      rows.forEach((row) => {
+        const li = row.closest('li')!;
+        const match = !topic || li.dataset.topics!.split(' ').includes(topic);
+        li.hidden = !match;
+        if (match) {
+          shown++;
+          first ??= row;
+        }
+      });
+      if (first) show(first);
+      const label = buttons.find((b) => b.dataset.filter === topic)?.firstChild?.textContent?.trim();
+      if (count) count.textContent = topic ? `${shown} ${shown === 1 ? 'story' : 'stories'} tagged ${label}` : '';
+    };
+    if (bar) {
+      bar.hidden = false;
+      buttons.forEach((b) =>
+        b.addEventListener('click', () => {
+          const topic = b.dataset.filter!;
+          history.replaceState(null, '', topic ? `#${topic}` : location.pathname);
+          apply(topic);
+        }),
+      );
+      apply(decodeURIComponent(location.hash.slice(1)));
+    }
+  }
+</script>

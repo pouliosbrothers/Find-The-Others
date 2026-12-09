@@ -31,6 +31,9 @@ export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
 // How a level reads on cards: "beginner" shows as "explainer" (family's choice, December 7, 2026).
 export const levelLabel = (level: (typeof LEVELS)[number]) => (level === 'beginner' ? 'explainer' : level);
 
+// How a topic reads as a tag on cards: "built-environment" shows as "built" (family's choice, December 9, 2026).
+export const topicTag = (topic: (typeof TOPICS)[number]) => (topic === 'built-environment' ? 'built' : topic);
+
 // Who can approve a submission (items themselves have no curator).
 export const APPROVERS = ['Costi', 'Spyros'] as const;
 

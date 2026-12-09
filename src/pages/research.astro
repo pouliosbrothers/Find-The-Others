@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Headline from '../components/Headline.astro';
 import ContentCard from '../components/ContentCard.astro';
-import { levelLabel } from '../content/taxonomy';
+import { levelLabel, topicTag } from '../content/taxonomy';
 
 const items = (
   await getCollection('library', ({ data }) => !data.draft && (data.format === 'report' || data.format === 'paper'))
@@ -32,7 +32,7 @@ const items = (
                 title={data.title}
                 summary={data.summary}
                 meta={[data.source, data.duration && `${data.duration} min read`].filter(Boolean).join(' · ')}
-                tags={[data.format, data.topics[0], levelLabel(data.level)]}
+                tags={[data.format, topicTag(data.topics[0]), levelLabel(data.level)]}
                 image={data.image}
                 imageAlt={data.imageAlt}
                 summaryOnPhone
