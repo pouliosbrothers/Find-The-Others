@@ -148,7 +148,7 @@ stage: pre-seed | seed | series-a | growth | public   # startups only
 # Added December 9, 2026 (Investors page):
 logo: "../../assets/innovators/<slug>.svg"   # optional; the organisation's own logo, from its website
 logoOnDark: false        # true for a white logo, shown on a royal blue tile
-investorType: venture | corporate | infrastructure | accelerator | network   # investors only
+investorType: venture | corporate | private-equity | infrastructure | accelerator | network   # investors only (private-equity added December 9, 2026)
 investStages: [seed, series-a-b, growth, debt, all-stages]                  # investors only
 ```
 

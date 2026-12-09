@@ -7,7 +7,7 @@ regions: [europe]
 kind: investor
 website: https://www.ambientasgr.com/
 hq: "Milan, Italy"
-investorType: venture
+investorType: private-equity  # moved to Private Equity at the family's choice (December 9, 2026)
 investStages: [growth]
 logo: ../../assets/innovators/ambienta.svg
 logoOnDark: true

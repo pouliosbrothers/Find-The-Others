@@ -14,11 +14,12 @@ const investors = (await getCollection('innovators', ({ data }) => !data.draft &
 );
 
 // Kinds of investor, shown as tags under the tagline. Each kind with funds has its own list below.
-// Corporate venture arms (investorType: corporate) are Corporate Ventures; every other fund is Venture Capital.
+// Corporate venture arms (investorType: corporate) are Corporate Ventures, private equity firms (private-equity) are Private Equity;
+// every other fund is Venture Capital.
 const kinds = [
-  { id: 'venture-capital', label: 'Venture Capital', heading: 'Venture capital', funds: investors.filter((f) => f.data.investorType !== 'corporate') },
+  { id: 'venture-capital', label: 'Venture Capital', heading: 'Venture capital', funds: investors.filter((f) => !['corporate', 'private-equity'].includes(f.data.investorType ?? '')) },
   { id: 'corporate-ventures', label: 'Corporate Ventures', heading: 'Corporate ventures', funds: investors.filter((f) => f.data.investorType === 'corporate') },
-  { id: 'private-equity', label: 'Private Equity', heading: 'Private equity', funds: [] },
+  { id: 'private-equity', label: 'Private Equity', heading: 'Private equity', funds: investors.filter((f) => f.data.investorType === 'private-equity') },
   { id: 'accelerators', label: 'Accelerators', heading: 'Accelerators', funds: [] },
   { id: 'impact-investors', label: 'Impact Investors', heading: 'Impact investors', funds: [] },
   { id: 'foundations', label: 'Foundations', heading: 'Foundations', funds: [] },
