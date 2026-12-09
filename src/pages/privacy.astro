@@ -1,0 +1,50 @@
+---
+// Privacy notice for accounts and favourites (December 9, 2026). DRAFT: the family must approve the wording
+// and decide the age rule before accounts are switched on.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaceholderPage from '../components/PlaceholderPage.astro';
+import Headline from '../components/Headline.astro';
+import { accountsEnabled } from '../lib/accounts';
+import { contactEmail } from '../navigation';
+---
+
+{
+  !accountsEnabled ? (
+    <PlaceholderPage title="Privacy" intro="How Find the Others handles your information." soon />
+  ) : (
+    <BaseLayout title="Privacy" description="What Find the Others stores when you save favourites, and how to delete it.">
+      <article class="flex max-w-2xl flex-col gap-5 text-lg leading-relaxed text-text-soft [&_h2]:mt-6 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-text">
+        <Headline as="h1" lead="Your" highlight="privacy." class="mb-4 text-5xl text-text lg:text-7xl" />
+        <p>
+          You can read everything on Find the Others without an account. An account is only for saving favourites, so you can find them
+          again on any device.
+        </p>
+        <h2>What we store</h2>
+        <ul class="list-disc pl-6">
+          <li>Your email address, so we can send you a sign-in code.</li>
+          <li>The items you save, and when you saved them.</li>
+          <li>
+            While you're signed in, a login record with your device's IP address and browser type. We use it to keep you signed in and to
+            stop abuse, such as someone asking for codes over and over.
+          </li>
+        </ul>
+        <p>We don't store passwords. We don't sell or share your information, and we don't use it for advertising.</p>
+        <h2>Cookies</h2>
+        <p>
+          When you sign in we set two cookies: one that keeps you signed in, and one that tells our pages you're signed in so they can show
+          your hearts. Visitors who don't sign in get neither.
+        </p>
+        <h2>Who handles it</h2>
+        <p>
+          Your account is stored by Cloudflare, which hosts this site. Sign-in codes are emailed through Resend. Neither may use your
+          information for anything else.
+        </p>
+        <h2>Deleting your account</h2>
+        <p>
+          Go to <a href="/saved" class="text-accent underline">Saved</a> and choose "Delete my account". Your email and everything you've
+          saved are removed straight away. You can also email <a href={`mailto:${contactEmail}`} class="text-accent underline">{contactEmail}</a>.
+        </p>
+      </article>
+    </BaseLayout>
+  )
+}

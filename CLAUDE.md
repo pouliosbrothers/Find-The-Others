@@ -2,7 +2,7 @@
 
 *Persistent context for Claude Code. Read at the start of every coding session. Keep it tight. Update when decisions change.*
 
-Last updated: October 21, 2026 (new mission and goals; ten content collections; content model now defined in `TAXONOMY.md`; Costi and Leo profile pages replace family bios; hosting Vercel → Cloudflare; animation Framer Motion → View Transitions + CSS + Motion; brand colours, fonts, logo and homepage layout approved; project scaffolded on Astro 7 + Tailwind v4, file map updated to match). October 28, 2026: supporting colour shades added; `imageAlt` field added. December 6, 2026: Leo removed from the site; Library gains a `newsletter` format and optional `duration`. Site renamed **Find the Others** (logo "Find / the Others." and badge "FTO."); domain stays pouliosbrothers.com until a new one is bought. Later December 6, 2026: the site moves to **fto.earth** (owned, registered at GoDaddy); pouliosbrothers.com will redirect there once fto.earth is live; email stays info@pouliosbrothers.com for now. December 7, 2026: header menu becomes three drop-downs (Learn, Find the Others, Get involved); hero second button becomes "Join our community".
+Last updated: October 21, 2026 (new mission and goals; ten content collections; content model now defined in `TAXONOMY.md`; Costi and Leo profile pages replace family bios; hosting Vercel → Cloudflare; animation Framer Motion → View Transitions + CSS + Motion; brand colours, fonts, logo and homepage layout approved; project scaffolded on Astro 7 + Tailwind v4, file map updated to match). October 28, 2026: supporting colour shades added; `imageAlt` field added. December 6, 2026: Leo removed from the site; Library gains a `newsletter` format and optional `duration`. Site renamed **Find the Others** (logo "Find / the Others." and badge "FTO."); domain stays pouliosbrothers.com until a new one is bought. Later December 6, 2026: the site moves to **fto.earth** (owned, registered at GoDaddy); pouliosbrothers.com will redirect there once fto.earth is live; email stays info@pouliosbrothers.com for now. December 7, 2026: header menu becomes three drop-downs (Learn, Find the Others, Get involved); hero second button becomes "Join our community". December 9, 2026: **accounts and favourites** approved (first server code, database, and login; see "Accounts and favourites" below), built but switched off on the live site until the family agrees an age rule and the privacy wording.
 
 ---
 
@@ -62,11 +62,12 @@ When a task sounds out of Phase 1 scope (fancy animation, WebGL, filterable libr
 - **Content:** Markdown (MDX only when a page needs embedded components)
 - **Content structure:** Astro content collections with Zod schemas
 - **Language:** TypeScript where Astro supports it; plain JS is fine for tiny components
-- **Hosting:** Cloudflare Workers & Pages (free tier; static build, deploys from GitHub). Domains (fto.earth, pouliosbrothers.com) stay registered at GoDaddy, DNS managed by Cloudflare.
+- **Hosting:** Cloudflare Workers & Pages (free tier; static build, deploys from GitHub). Since December 9, 2026 the `@astrojs/cloudflare` adapter is on: every page is still prebuilt, and only `src/pages/api/*` runs as code (`prerender = false`). Settings in `wrangler.jsonc`. Domains (fto.earth, pouliosbrothers.com) stay registered at GoDaddy, DNS managed by Cloudflare.
 - **Version control:** GitHub (**public repo** — the code is part of our credibility story)
 - **Analytics:** Cloudflare Web Analytics (Phase 2+)
 - **Newsletter:** Substack embed
 - **Forms:** Formspree
+- **Accounts (December 9, 2026):** Better Auth with an emailed 6-digit code (no passwords), Cloudflare D1 database `fto` (tables in `migrations/`), codes emailed through Resend from login@fto.earth. Secrets `BETTER_AUTH_SECRET` and `RESEND_API_KEY` live only in Cloudflare's secret settings and the gitignored `.dev.vars`.
 - **Email:** info@pouliosbrothers.com via Cloudflare Email Routing, forwarding to Costi's personal Gmail. Use info@ as the only public contact address — never put the personal Gmail address in code, content, or commits.
 - **Donations:** Stripe Payment Link + PayPal (Phase 2+)
 - **Animation:** Astro View Transitions and CSS first; Motion (vanilla JS, not the React version) only where those aren't enough. Used sparingly (Phase 2+). Respect `prefers-reduced-motion`.
@@ -91,6 +92,9 @@ When a task sounds out of Phase 1 scope (fancy animation, WebGL, filterable libr
 │   ├── components/        ← reusable UI pieces (Header, Footer, PlaceholderPage)
 │   ├── content.config.ts  ← Zod schemas for all ten collections (Astro 7 location)
 │   ├── navigation.ts      ← main menu links, Subscribe link, contact email
+│   ├── lib/               ← accounts.ts (switch, item IDs), auth.ts (sign-in)
+│   ├── scripts/           ← favourites.ts (hearts, sign-in box, Saved list)
+│   ├── pages/api/         ← the only routes that run as code (auth, favourites, account)
 │   ├── content/
 │   │   ├── taxonomy.ts    ← tag lists from TAXONOMY.md (topics, regions, level, approvers)
 │   │   ├── profiles/      ← Costi's profile page (custom design)
@@ -107,6 +111,8 @@ When a task sounds out of Phase 1 scope (fancy animation, WebGL, filterable libr
 │   ├── pages/             ← routes
 │   └── styles/
 │       └── global.css     ← Tailwind import, brand fonts, brand tokens (@theme)
+├── migrations/            ← database tables (D1)
+├── wrangler.jsonc         ← Cloudflare settings (no secrets)
 └── astro.config.mjs
 ```
 
@@ -130,6 +136,22 @@ One deliberate gap from `TAXONOMY.md`: `submissions` has no `contactEmail` field
 Use exactly these vocabularies. **Don't invent new tags without updating `TAXONOMY.md` first.** Consistent taxonomy now = filterable library later.
 
 Submissions: nothing auto-publishes, everything is approved by us, and young people's contact details are never shown on the site.
+
+---
+
+## Accounts and favourites
+
+*Approved December 9, 2026.* Every item card has a heart (`FavouriteHeart.astro`) in its top-right corner, across from the title. Clicking it while signed out opens the sign-in box (email, then a 6-digit code). Saved items show on `/saved`, which also has Sign out and Delete my account. `/favourites` stays "Our favourites", the family's own picks.
+
+- **Switch:** `PUBLIC_ACCOUNTS_ENABLED=true` at build time turns it all on (set in the gitignored `.env` locally). **Off on the live site** until the family decides the age rule and approves `/privacy`. While off, there are no hearts and no Saved link, `/saved` and `/privacy` say "coming soon", and `/api` returns 404.
+- **Item IDs:** an item is saved as `<collection>/<file name>`, e.g. `innovators/eqt` (`favKey()` in `src/lib/accounts.ts`). Renaming a content file loses everyone's save of it.
+- **New card pages:** add the heart when a collection's page is built (`favKey` prop on `ContentCard`, or `FavouriteHeart` beside the link, never inside it), and add the collection to the index in `src/pages/saved.astro`.
+- **Privacy:** we store only the email, the saved items, and login sessions (IP address and browser type, for sign-in and rate limits). No passwords, no sharing, no advertising. Deleting an account removes everything at once.
+- **Before going live:**
+  - Spyros sets up Resend (sending domain fto.earth) and adds the two secrets.
+  - Cloudflare creates the `fto` database on the first deploy.
+  - Run `npx wrangler d1 migrations apply fto --remote` once.
+  - Then set `PUBLIC_ACCOUNTS_ENABLED=true` in the Cloudflare build settings.
 
 ---
 
@@ -202,7 +224,7 @@ When generating profile copy, hero copy, project descriptions, alt text, meta de
 - **Tailwind classes** over custom CSS unless a case really warrants it.
 - **Accessibility is not optional.** Semantic HTML, alt text on every image, keyboard navigation, visible focus states, contrast that passes AA.
 - **Performance:** images via Astro's `<Image />` component; no heavy JS on pages that don't need it; prefer static generation to SSR unless a feature requires otherwise.
-- **No browser storage** (localStorage, sessionStorage) unless explicitly requested — keep the site stateless.
+- **No browser storage** (localStorage, sessionStorage) unless explicitly requested — keep the site stateless. Exception (December 9, 2026): signed-in visitors get Better Auth's login cookie (scripts can't read it) and a `fto_signed_in=1` hint cookie, so visitors who never sign in make no `/api` requests.
 - **No tracking beyond Cloudflare Web Analytics.**
 - **Small commits, clear messages.** `feat: add El Gouna project page`, not `update stuff`.
 
@@ -230,7 +252,7 @@ When generating profile copy, hero copy, project descriptions, alt text, meta de
 
 ## Never do
 
-- Add SSR, databases, or auth without discussion.
+- Add SSR, databases, or auth without discussion. (Accounts and favourites were discussed and approved on December 9, 2026; anything beyond them still needs discussion.)
 - Use emoji or decorative Unicode in code or in content.
 - Invent facts, metrics, quotes, or attributions.
 - Change brand tokens, file structure, or content schema without flagging it here first.

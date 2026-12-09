@@ -1,0 +1,17 @@
+// Cloudflare settings for the site (December 9, 2026).
+// Secrets (BETTER_AUTH_SECRET, RESEND_API_KEY) are NOT here: they live in Cloudflare's secret settings,
+// and locally in .dev.vars, which git ignores.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "find-the-others",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fto",
+      // No database_id: Cloudflare creates the "fto" database on the first deploy.
+      "migrations_dir": "migrations"
+    }
+  ]
+}

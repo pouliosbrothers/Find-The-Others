@@ -1,0 +1,37 @@
+---
+// The heart that saves an item to a visitor's Saved list (December 9, 2026).
+// Place it inside a `relative` parent, beside (never inside) the card's link, and position it with `class`.
+// Its label stays "Save [title]"; aria-pressed tells screen readers whether it's saved.
+// Deep pink #D6246E passes 3:1 for icons on cream and white; plain pink doesn't.
+import { accountsEnabled } from '../lib/accounts';
+
+interface Props {
+  itemKey: string; // from favKey(collection, id)
+  title: string;
+  class?: string;
+}
+
+const { itemKey, title, class: className } = Astro.props;
+---
+
+{
+  accountsEnabled && (
+    <button
+      type="button"
+      data-fav={itemKey}
+      aria-pressed="false"
+      aria-label={`Save ${title}`}
+      class:list={[
+        'group/fav absolute z-10 flex size-10 items-center justify-center rounded-full text-ink-soft hover:bg-paper-shade hover:text-pop-deep aria-pressed:text-pop-deep',
+        className,
+      ]}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-none stroke-current stroke-2 group-aria-pressed/fav:fill-current">
+        <path
+          stroke-linejoin="round"
+          d="M12 20.3s-7.6-4.6-9.4-9.3C1.4 7.7 3.6 4.3 7 4.3c2.1 0 3.7 1.1 5 3 1.3-1.9 2.9-3 5-3 3.4 0 5.6 3.4 4.4 6.7-1.8 4.7-9.4 9.3-9.4 9.3Z"
+        />
+      </svg>
+    </button>
+  )
+}

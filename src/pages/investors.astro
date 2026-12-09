@@ -8,6 +8,8 @@ import Headline from '../components/Headline.astro';
 import Tag from '../components/Tag.astro';
 import TopicFilters from '../components/TopicFilters.astro';
 import { topicTag } from '../content/taxonomy';
+import FavouriteHeart from '../components/FavouriteHeart.astro';
+import { accountsEnabled, favKey } from '../lib/accounts';
 
 const investors = (await getCollection('innovators', ({ data }) => !data.draft && data.kind === 'investor')).sort((a, b) =>
   a.data.title.localeCompare(b.data.title, 'en', { sensitivity: 'base', numeric: true }),
@@ -92,8 +94,8 @@ const initials = (name: string) => {
           />
           {/* One A-to-Z list of every fund; the kind tags above show or hide funds by kind. */}
           <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4" data-topic-items>
-            {investors.map(({ data }) => (
-              <li class="flex" data-topics={data.topics.join(' ')} data-kind={kindOf(data)}>
+            {investors.map(({ id, data }) => (
+              <li class="relative flex" data-topics={data.topics.join(' ')} data-kind={kindOf(data)}>
                 <a
                   href={data.website}
                   class="group flex w-full flex-col overflow-hidden rounded-lg border border-paper-line bg-paper text-ground shadow-[0_1px_2px_rgb(10_36_114/0.08),0_6px_16px_rgb(10_36_114/0.07)] hover:border-ground"
@@ -114,7 +116,7 @@ const initials = (name: string) => {
                     )}
                   </span>
                   <span class="flex flex-1 flex-col gap-2.5 p-5">
-                    <span class="font-display text-xl font-extrabold leading-tight tracking-[-0.01em] group-hover:underline">
+                    <span class:list={['font-display text-xl font-extrabold leading-tight tracking-[-0.01em] group-hover:underline', accountsEnabled && 'pr-8']}>
                       {data.title}
                     </span>
                     <span class="text-[15px] leading-normal text-ink-soft">{data.summary}</span>
@@ -128,6 +130,8 @@ const initials = (name: string) => {
                     </span>
                   </span>
                 </a>
+                {/* Across from the fund's name: the logo box is 7rem tall. */}
+                <FavouriteHeart itemKey={favKey('innovators', id)} title={data.title} class="top-[calc(7rem+0.625rem)] right-2.5" />
               </li>
             ))}
           </ul>

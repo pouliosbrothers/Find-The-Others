@@ -1,5 +1,6 @@
 ---
 import { mainNav, subscribeHref, substackUrl } from '../navigation';
+import { accountsEnabled } from '../lib/accounts';
 
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 const pathOf = (href: string) => href.split('#')[0];
@@ -73,6 +74,23 @@ const showSubscribe = substackUrl || import.meta.env.DEV;
               </ul>
             </li>
           ))
+        }
+        {
+          /* Saved items (December 9, 2026), only while accounts are switched on. */
+          accountsEnabled && (
+            <li class="pt-3 lg:ml-2.5 lg:pt-0">
+              <a
+                href="/saved"
+                aria-current={current === '/saved' ? 'page' : undefined}
+                class="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-line-strong px-4 font-display font-bold hover:border-text hover:text-accent aria-[current=page]:text-secondary"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-pop stroke-pop stroke-2">
+                  <path stroke-linejoin="round" d="M12 20.3s-7.6-4.6-9.4-9.3C1.4 7.7 3.6 4.3 7 4.3c2.1 0 3.7 1.1 5 3 1.3-1.9 2.9-3 5-3 3.4 0 5.6 3.4 4.4 6.7-1.8 4.7-9.4 9.3-9.4 9.3Z" />
+                </svg>
+                Saved
+              </a>
+            </li>
+          )
         }
         {
           showSubscribe && (

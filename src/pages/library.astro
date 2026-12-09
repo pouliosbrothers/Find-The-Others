@@ -6,6 +6,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Headline from '../components/Headline.astro';
 import ContentCard from '../components/ContentCard.astro';
 import { levelLabel, topicTag } from '../content/taxonomy';
+import { favKey } from '../lib/accounts';
 
 const items = (await getCollection('library', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
@@ -91,7 +92,7 @@ const youtubeIdOf = (url: string) => {
           >
             <Headline id={`${s.id}-heading`} lead={s.lead} highlight={s.highlight} on="cream" class="text-[34px] lg:text-5xl" />
             <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {s.items.map(({ data }) => (
+              {s.items.map(({ id, data }) => (
                 <li class="flex">
                   <ContentCard
                     href={data.sourceUrl}
@@ -104,6 +105,7 @@ const youtubeIdOf = (url: string) => {
                     imageAlt={data.imageAlt}
                     summaryOnPhone
                     youtubeId={data.format === 'video' ? youtubeIdOf(data.sourceUrl) : undefined}
+                    favKey={favKey('library', id)}
                   />
                 </li>
               ))}

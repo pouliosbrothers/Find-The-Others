@@ -6,6 +6,8 @@
 import { Image } from 'astro:assets';
 import Tag from './Tag.astro';
 import Arrow from './Arrow.astro';
+import FavouriteHeart from './FavouriteHeart.astro';
+import { accountsEnabled } from '../lib/accounts';
 
 interface Props {
   href: string;
@@ -19,6 +21,7 @@ interface Props {
   summaryOnPhone?: boolean; // the homepage hides summaries on phones
   youtubeId?: string; // shows a video player (privacy-enhanced: no YouTube cookies until play)
   pdf?: string; // path to a PDF on our site; shows it in a viewer
+  favKey?: string; // from favKey(collection, id): shows the save heart in the top-right corner
 }
 
 const {
@@ -33,7 +36,9 @@ const {
   summaryOnPhone = false,
   youtubeId,
   pdf,
+  favKey,
 } = Astro.props;
+const hasHeart = Boolean(favKey && accountsEnabled);
 
 const hasViewer = Boolean(youtubeId || pdf);
 const Root = hasViewer ? 'article' : 'a';
@@ -42,9 +47,11 @@ const shell =
 const titleClass = 'font-display text-[22px] font-extrabold leading-tight tracking-[-0.02em] lg:text-[1.6rem]';
 ---
 
+{/* The heart sits beside the card's link, not inside it: a button can't go inside a link. */}
+<div class="relative flex w-full">
 <Root href={hasViewer ? undefined : href} class:list={[shell, !hasViewer && 'hover:border-ground']}>
   <span class="flex flex-1 flex-col gap-2.5 p-5 lg:gap-3 lg:p-6">
-    <span class="flex flex-wrap gap-2">
+    <span class:list={['flex flex-wrap gap-2', hasHeart && 'pr-9']}>
       {
         tags.map((t, i) =>
           t === 'new' ? <Tag variant="pop">new</Tag> : <Tag variant={i === 0 ? 'solid' : 'outline'}>{t}</Tag>,
@@ -116,3 +123,5 @@ const titleClass = 'font-display text-[22px] font-extrabold leading-tight tracki
     }
   </span>
 </Root>
+{favKey && <FavouriteHeart itemKey={favKey} title={title} class="top-3 right-3 lg:top-4 lg:right-4" />}
+</div>

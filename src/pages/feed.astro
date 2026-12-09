@@ -9,6 +9,8 @@ import Headline from '../components/Headline.astro';
 import ContentCard from '../components/ContentCard.astro';
 import TopicFilters from '../components/TopicFilters.astro';
 import { topicTag } from '../content/taxonomy';
+import FavouriteHeart from '../components/FavouriteHeart.astro';
+import { accountsEnabled, favKey } from '../lib/accounts';
 
 const items = (await getCollection('feed', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
@@ -42,12 +44,12 @@ const tagsFor = (d: (typeof items)[number]['data']) => [d.format, ...d.topics.sl
             class="mb-6 lg:col-span-12 lg:mb-8"
           />
           <ul class="divide-y divide-paper-line border-y border-paper-line lg:col-span-7" data-feed-list data-topic-items>
-            {items.map(({ data }, i) => (
-              <li data-topics={data.topics.join(' ')}>
+            {items.map(({ id, data }, i) => (
+              <li class="relative" data-topics={data.topics.join(' ')}>
                 <a
                   href={data.sourceUrl}
                   data-preview={i}
-                  class="group flex flex-col gap-1.5 px-2 py-4 hover:bg-paper focus-visible:bg-paper lg:data-active:bg-paper sm:flex-row sm:gap-5 lg:px-4"
+                  class:list={[accountsEnabled && 'pr-12 lg:pr-14', "group flex flex-col gap-1.5 px-2 py-4 hover:bg-paper focus-visible:bg-paper lg:data-active:bg-paper sm:flex-row sm:gap-5 lg:px-4"]}
                 >
                   <time datetime={data.date.toISOString().slice(0, 10)} class="shrink-0 pt-1 font-mono text-xs text-ink-soft sm:w-24">
                     {shortDate(data.date)}
@@ -62,6 +64,7 @@ const tagsFor = (d: (typeof items)[number]['data']) => [d.format, ...d.topics.sl
                     </span>
                   </span>
                 </a>
+                <FavouriteHeart itemKey={favKey('feed', id)} title={data.title} class="top-3 right-1 lg:right-2" />
               </li>
             ))}
           </ul>

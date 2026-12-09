@@ -5,6 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Headline from '../components/Headline.astro';
 import ContentCard from '../components/ContentCard.astro';
 import { levelLabel, topicTag } from '../content/taxonomy';
+import { favKey } from '../lib/accounts';
 
 const explainers = (await getCollection('explainers', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
@@ -42,7 +43,7 @@ const credits = Object.values(
       <section aria-label="Explainers" class="bg-sand text-ground">
         <div class="wrap flex flex-col gap-8 py-12 lg:py-16">
           <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-            {explainers.map(({ data }) => (
+            {explainers.map(({ id, data }) => (
               <li class="flex">
                 <ContentCard
                   href={data.pdf ?? data.sourceUrl ?? '/learn'}
@@ -55,6 +56,7 @@ const credits = Object.values(
                   imageAlt={data.imageAlt}
                   summaryOnPhone
                   pdf={data.pdf}
+                  favKey={favKey('explainers', id)}
                 />
               </li>
             ))}

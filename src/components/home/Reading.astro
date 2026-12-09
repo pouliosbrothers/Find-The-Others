@@ -5,6 +5,7 @@ import ContentCard from '../ContentCard.astro';
 import Arrow from '../Arrow.astro';
 import Waiting from '../Waiting.astro';
 import { topicTag } from '../../content/taxonomy';
+import { favKey } from '../../lib/accounts';
 
 // Published items from a collection, featured ones first, then newest.
 async function ranked<C extends 'explainers' | 'library' | 'feed'>(collection: C) {
@@ -26,6 +27,7 @@ const isRecent = (d: Date) => Date.now() - d.valueOf() < 14 * 24 * 60 * 60 * 100
 const cards = [
   explainer && {
     href: '/learn',
+    key: favKey('explainers', explainer.id),
     data: explainer.data,
     kind: 'learn',
     second: topicTag(explainer.data.topics[0]),
@@ -34,6 +36,7 @@ const cards = [
   ...libraryPicks.map((item) => ({
     // Reports and papers live in Research; everything else in the Library.
     href: item.data.format === 'report' || item.data.format === 'paper' ? '/research' : '/library',
+    key: favKey('library', item.id),
     data: item.data,
     kind: 'library',
     second: item.data.format,
@@ -41,6 +44,7 @@ const cards = [
   })),
   news && {
     href: '/feed',
+    key: favKey('feed', news.id),
     data: news.data,
     kind: 'feed',
     second: isRecent(news.data.date) ? 'new' : news.data.format,
@@ -79,6 +83,7 @@ const show = cards.length > 0 || import.meta.env.DEV;
                 tags={[c.kind, c.second]}
                 image={c.data.image}
                 imageAlt={c.data.imageAlt}
+                favKey={c.key}
               />
             </li>
           ))}

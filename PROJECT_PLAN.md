@@ -598,6 +598,9 @@ Block it on the family calendar. A recurring 90-minute Saturday morning slot com
 - [ ] Redirect pouliosbrothers.com to fto.earth once fto.earth is live.
 - [ ] Optional: move email to info@fto.earth with Cloudflare Email Routing.
 - [ ] Find the Others: if the Substack web address changes, update `substackUrl` in `src/navigation.ts`.
+- [ ] Accounts and favourites (built December 9, 2026, switched off on the live site): decide the age rule (13+, 16+, or other), approve the `/privacy` wording, set up Resend and the Cloudflare secrets, apply the database tables, then switch on with `PUBLIC_ACCOUNTS_ENABLED=true`.
+- [ ] Accounts: no "save without an account" option, and no change-email option yet (delete and sign up again).
+- [ ] Hearts: add to each new collection page (projects, journal, causes, opportunities…) when it's built.
 - [x] Find the Others: GitHub repo renamed to Find-The-Others; Cloudflare Worker renamed find-the-others, temporary address now find-the-others.findtheothers.workers.dev (December 6, 2026).
 - [ ] Cloudflare still lists the build's repo as "Poulios-Brothers": confirm the first push builds; if not, reconnect it under Worker → Settings → Builds → Manage.
 - [ ] Homepage topic ticker: tags are labels, not links, until the Library can be filtered by topic.

@@ -5,6 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Headline from '../components/Headline.astro';
 import ContentCard from '../components/ContentCard.astro';
 import { levelLabel, topicTag } from '../content/taxonomy';
+import { favKey } from '../lib/accounts';
 
 const items = (
   await getCollection('library', ({ data }) => !data.draft && (data.format === 'report' || data.format === 'paper'))
@@ -25,7 +26,7 @@ const items = (
     ) : (
       <div class="bg-sand text-ground">
         <ul class="wrap grid gap-5 py-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 lg:py-16">
-          {items.map(({ data }) => (
+          {items.map(({ id, data }) => (
             <li class="flex">
               <ContentCard
                 href={data.sourceUrl}
@@ -36,6 +37,7 @@ const items = (
                 image={data.image}
                 imageAlt={data.imageAlt}
                 summaryOnPhone
+                favKey={favKey('library', id)}
               />
             </li>
           ))}

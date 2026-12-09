@@ -1,0 +1,135 @@
+---
+// Saved: the items a signed-in visitor has hearted (December 9, 2026).
+// The page is built ahead of time with every item that can be saved; the script shows only the visitor's own.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaceholderPage from '../components/PlaceholderPage.astro';
+import Headline from '../components/Headline.astro';
+import { accountsEnabled, favKey } from '../lib/accounts';
+
+const live = <T extends { data: { draft?: boolean } }>(items: T[]) => items.filter((i) => !i.data.draft);
+const [explainers, library, feed, innovators] = await Promise.all([
+  getCollection('explainers').then(live),
+  getCollection('library').then(live),
+  getCollection('feed').then(live),
+  getCollection('innovators').then(live),
+]);
+
+// Groups in the order they show on the page.
+const groups = [
+  { id: 'learn', heading: 'Learn' },
+  { id: 'library', heading: 'Library' },
+  { id: 'feed', heading: 'News' },
+  { id: 'investors', heading: 'Investors' },
+];
+const index = [
+  ...explainers.map((e) => ({ key: favKey('explainers', e.id), group: 'learn', title: e.data.title, meta: e.data.source ?? 'Explainer', href: e.data.pdf ?? e.data.sourceUrl ?? '/learn' })),
+  ...library.map((e) => ({ key: favKey('library', e.id), group: 'library', title: e.data.title, meta: [e.data.format, e.data.source].filter(Boolean).join(' · '), href: e.data.sourceUrl })),
+  ...feed.map((e) => ({ key: favKey('feed', e.id), group: 'feed', title: e.data.title, meta: e.data.source, href: e.data.sourceUrl })),
+  ...innovators.filter((e) => e.data.kind === 'investor').map((e) => ({ key: favKey('innovators', e.id), group: 'investors', title: e.data.title, meta: e.data.hq || 'Investor', href: e.data.website })),
+];
+---
+
+{
+  !accountsEnabled ? (
+    <PlaceholderPage title="Saved" intro="Save the funds, stories, and research you want to come back to." soon />
+  ) : (
+    <BaseLayout title="Saved" description="The funds, stories, and research you've saved on Find the Others.">
+      <Headline as="h1" lead="Your" highlight="saved." class="text-5xl lg:text-7xl" />
+      <div data-saved aria-busy="true" class="mt-8 flex max-w-3xl flex-col gap-8">
+        <p data-saved-loading class="text-lg text-text-soft">Loading…</p>
+
+        <div data-saved-out hidden class="flex flex-col items-start gap-4">
+          <p class="text-lg text-text-soft">Sign in to see what you've saved. Tap the heart on any fund, story, or report to save it here.</p>
+          <button type="button" data-saved-signin class="inline-flex min-h-11 items-center rounded-full bg-secondary px-5 font-display font-bold text-ground hover:bg-text">
+            Sign in
+          </button>
+        </div>
+
+        <div data-saved-in hidden class="flex flex-col gap-10">
+          <p data-saved-summary tabindex="-1" class="text-lg text-text-soft"></p>
+          {
+            groups.map((g) => (
+              <section data-group={g.id} hidden aria-labelledby={`saved-${g.id}`}>
+                <h2 id={`saved-${g.id}`} class="mb-3 font-display text-2xl font-extrabold">{g.heading}</h2>
+                <ul class="divide-y divide-line border-y border-line" data-group-list />
+              </section>
+            ))
+          }
+          <section aria-labelledby="saved-account" class="flex flex-col items-start gap-3 border-t border-line pt-8">
+            <h2 id="saved-account" class="font-display text-xl font-extrabold">Your account</h2>
+            <p class="text-text-soft">Signed in as <strong data-saved-email class="font-semibold text-text"></strong>.</p>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" data-saved-signout class="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-text px-5 font-display font-bold hover:bg-ground-raised">
+                Sign out
+              </button>
+              <button type="button" data-saved-delete class="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-line-strong px-5 font-display font-bold text-text-soft hover:border-pop hover:text-pop">
+                Delete my account
+              </button>
+            </div>
+            <p class="text-sm text-text-muted">Deleting removes your email and everything you've saved, straight away. <a href="/privacy" class="underline hover:text-accent">Privacy notice</a>.</p>
+          </section>
+        </div>
+      </div>
+      <script type="application/json" id="saved-index" set:html={JSON.stringify(index)} />
+    </BaseLayout>
+  )
+}
+
+<script>
+  import { onChange, toggle, openSignIn, signOut, deleteAccount } from '../scripts/favourites';
+
+  type Item = { key: string; group: string; title: string; meta: string; href: string };
+  const root = document.querySelector<HTMLElement>('[data-saved]');
+  const indexEl = document.getElementById('saved-index');
+  if (root && indexEl) {
+    const byKey = new Map((JSON.parse(indexEl.textContent!) as Item[]).map((i) => [i.key, i]));
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+
+    const row = (item: Item) => {
+      const li = document.createElement('li');
+      li.className = 'flex items-center justify-between gap-4 py-3';
+      const text = document.createElement('span');
+      text.className = 'flex min-w-0 flex-col gap-0.5';
+      const a = Object.assign(document.createElement('a'), { href: item.href, textContent: item.title });
+      a.className = 'rounded font-display text-lg font-bold hover:text-accent hover:underline';
+      const meta = Object.assign(document.createElement('span'), { textContent: item.meta });
+      meta.className = 'font-mono text-xs text-text-muted';
+      text.append(a, meta);
+      const remove = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Remove' });
+      remove.className = 'min-h-10 shrink-0 rounded-full border border-line-strong px-4 text-sm font-semibold text-text-soft hover:border-text hover:text-text';
+      remove.setAttribute('aria-label', `Remove ${item.title}`);
+      remove.addEventListener('click', async () => {
+        await toggle(item.key);
+        $('[data-saved-summary]').focus();
+      });
+      li.append(text, remove);
+      return li;
+    };
+
+    onChange((s) => {
+      root.setAttribute('aria-busy', String(!s.ready));
+      $('[data-saved-loading]').hidden = s.ready;
+      $('[data-saved-out]').hidden = !s.ready || s.signedIn;
+      $('[data-saved-in]').hidden = !s.ready || !s.signedIn;
+      if (!s.signedIn) return;
+      $('[data-saved-email]').textContent = s.email;
+      const items = [...s.keys].map((k) => byKey.get(k)).filter((i): i is Item => !!i);
+      $('[data-saved-summary]').textContent = items.length
+        ? `You've saved ${items.length} ${items.length === 1 ? 'item' : 'items'}.`
+        : 'Nothing saved yet. Tap the heart on any fund, story, or report to save it here.';
+      root.querySelectorAll<HTMLElement>('[data-group]').forEach((sec) => {
+        const mine = items.filter((i) => i.group === sec.dataset.group);
+        sec.hidden = mine.length === 0;
+        sec.querySelector('[data-group-list]')!.replaceChildren(...mine.map(row));
+      });
+    });
+
+    $('[data-saved-signin]').addEventListener('click', () => openSignIn());
+    $('[data-saved-signout]').addEventListener('click', () => signOut());
+    $('[data-saved-delete]').addEventListener('click', async () => {
+      if (!confirm('Delete your account? This removes your email and everything you have saved. It cannot be undone.')) return;
+      if (!(await deleteAccount())) alert("Something went wrong and your account wasn't deleted. Please try again.");
+    });
+  }
+</script>

@@ -25,3 +25,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Cloudflare: local secrets and the local database
+.dev.vars
+.dev.vars.*
+.wrangler/
