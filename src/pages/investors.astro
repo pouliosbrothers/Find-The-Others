@@ -31,6 +31,16 @@ const kinds = [
   { id: 'foundations', label: 'Foundations', heading: 'Foundations', funds: [] },
   { id: 'catalytic', label: 'Catalytic', heading: 'Catalytic capital', funds: [] }, // added December 9, 2026
 ];
+
+// A plain definition of each kind, shown under the tags when one is picked, hovered, or focused (December 10, 2026).
+// Only kinds with funds need one; add a line here when a greyed-out kind gets its first fund.
+const definitions: Record<string, string> = {
+  'venture-capital': 'Venture capital funds invest in young startups in return for a share of the company, betting that a few will grow very large.',
+  'corporate-ventures': 'Corporate ventures are the investment arms of big companies, which back startups whose ideas could help their own business.',
+  'private-equity': 'Growth equity and private equity firms put larger sums into companies that are already established, to help them expand.',
+  'real-assets': 'Real asset and infrastructure investors fund physical things built to last for decades, such as wind farms, water networks, and forests.',
+  accelerators: 'Accelerators run short programmes, usually a few months long, that give early founders mentoring, contacts, and sometimes a small investment.',
+};
 // Which kind each fund belongs to, for the tags' show/hide.
 // A fund can sit under two kinds (alsoInvestorType), so this can give two ids, separated by a space.
 const kindOf = (data: (typeof investors)[number]['data']) => kinds.filter((k) => k.funds.some((f) => f.data === data)).map((k) => k.id).join(' ');
@@ -71,6 +81,7 @@ const initials = (name: string) => {
             type="button"
             data-kind={k.id}
             aria-pressed={k.id === 'venture-capital' ? 'true' : 'false'}
+            aria-describedby={`kind-def-${k.id}`}
             class={`${kindTag} border-text text-text hover:bg-ground-raised aria-pressed:bg-text aria-pressed:text-ground`}
           >
             {k.label}
@@ -82,6 +93,13 @@ const initials = (name: string) => {
           </span>
         ),
       )}
+    </div>
+    {/* The definition of the picked kind; hovering or focusing another tag shows that one instead. */}
+    <p class="min-h-[3.5rem] max-w-2xl text-text-soft lg:min-h-[2rem]" data-kind-definition>
+      {definitions['venture-capital']}
+    </p>
+    <div hidden>
+      {Object.entries(definitions).map(([id, text]) => <span id={`kind-def-${id}`} data-def={id}>{text}</span>)}
     </div>
   </div>
 
@@ -169,4 +187,29 @@ const initials = (name: string) => {
     }),
   );
   update();
+
+  // Definitions: show the last picked kind, or the one under the mouse or keyboard focus.
+  const box = document.querySelector<HTMLElement>('[data-kind-definition]')!;
+  const def = (id?: string) => document.querySelector(`[data-def="${id}"]`)?.textContent ?? '';
+  let picked = start?.dataset.kind ?? 'venture-capital';
+  const show = (id?: string) => {
+    const text = def(id);
+    if (text && box.textContent !== text) box.textContent = text;
+  };
+  const rest = () => {
+    if (tags.find((t) => t.dataset.kind === picked)?.getAttribute('aria-pressed') !== 'true')
+      picked = tags.find((t) => t.getAttribute('aria-pressed') === 'true')?.dataset.kind ?? picked;
+    show(picked);
+  };
+  tags.forEach((t) => {
+    t.addEventListener('click', () => {
+      if (t.getAttribute('aria-pressed') === 'true') picked = t.dataset.kind!;
+      rest();
+    });
+    t.addEventListener('mouseenter', () => show(t.dataset.kind));
+    t.addEventListener('mouseleave', rest);
+    t.addEventListener('focus', () => show(t.dataset.kind));
+    t.addEventListener('blur', rest);
+  });
+  rest();
 </script>
