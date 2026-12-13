@@ -116,8 +116,8 @@ const innovators = defineCollection({
   schema: ({ image }) =>
     base(image).extend({
       kind: z.enum(['startup', 'investor', 'nonprofit', 'research', 'person']),
-      website: z.url(),
-      hq: z.string(), // City, Country
+      website: z.url().optional(), // optional since December 13, 2026: some heroes have no website
+      hq: z.string(), // City, Country ("" for heroes)
       founded: z.number().int().optional(), // YYYY
       stage: z.enum(['pre-seed', 'seed', 'series-a', 'growth', 'public']).optional(), // startups only
       // Added December 9, 2026 for the Investors page:
@@ -127,6 +127,27 @@ const innovators = defineCollection({
       // Added December 9, 2026: a second kind, so a fund shows under two tags (e.g. a venture fund that also runs an accelerator).
       alsoInvestorType: z.enum(['venture', 'corporate', 'private-equity', 'infrastructure', 'accelerator', 'network']).optional(),
       investStages: z.array(z.enum(['seed', 'series-a-b', 'growth', 'debt', 'all-stages'])).optional(), // investors only
+      // Added December 13, 2026 for The Heroes (kind: person). The profile itself is the Markdown body.
+      role: z.string().optional(), // e.g. "Naturalist and broadcaster"
+      born: z.number().int().optional(), // year
+      died: z.number().int().optional(), // year
+      country: z.string().optional(),
+      // Free-to-use photos (Wikimedia Commons), first = portrait for the card. Credit and licence are shown under each one.
+      photos: z
+        .array(
+          z.object({
+            src: image(),
+            alt: z.string(),
+            caption: z.string(),
+            credit: z.string(),
+            licence: z.string().optional(), // left out for a photo used with permission rather than under a free licence
+            licenceUrl: z.url().optional(),
+            sourceUrl: z.url(),
+            via: z.string().default('Wikimedia Commons'), // where the photo was found
+          }),
+        )
+        .optional(),
+      references: z.array(z.object({ title: z.string(), publisher: z.string(), url: z.url(), year: z.number().int().optional() })).optional(),
     }).refine(...altRule),
 });
 

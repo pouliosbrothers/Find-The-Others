@@ -24,7 +24,7 @@ export const mainNav: NavMenu[] = [
   {
     label: 'Find the Others',
     links: [
-      { label: 'The Heroes', href: '/heroes', soon: true },
+      { label: 'The Heroes', href: '/heroes' },
       { label: 'The Startups', href: '/startups', soon: true },
       { label: 'The Investors', href: '/investors' },
       { label: 'The NGOs', href: '/ngos', soon: true },

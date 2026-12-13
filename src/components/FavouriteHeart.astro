@@ -9,9 +9,10 @@ interface Props {
   itemKey: string; // from favKey(collection, id)
   title: string;
   class?: string;
+  onDark?: boolean; // true on the royal blue background (December 13, 2026): cream outline, plain pink when saved
 }
 
-const { itemKey, title, class: className } = Astro.props;
+const { itemKey, title, class: className, onDark = false } = Astro.props;
 ---
 
 {
@@ -22,7 +23,10 @@ const { itemKey, title, class: className } = Astro.props;
       aria-pressed="false"
       aria-label={`Save ${title}`}
       class:list={[
-        'group/fav absolute z-10 flex size-10 items-center justify-center rounded-full text-ink-soft hover:bg-paper-shade hover:text-pop-deep aria-pressed:text-pop-deep',
+        'group/fav absolute z-10 flex size-10 items-center justify-center rounded-full',
+        onDark
+          ? 'text-text-muted hover:bg-ground-raised hover:text-pop aria-pressed:text-pop'
+          : 'text-ink-soft hover:bg-paper-shade hover:text-pop-deep aria-pressed:text-pop-deep',
         className,
       ]}
     >

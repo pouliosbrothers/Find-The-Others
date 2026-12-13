@@ -38,6 +38,17 @@ export async function GET() {
           id,
         };
       }),
+    // The Heroes (December 13, 2026)
+    ...investors
+      .filter((e) => e.data.kind === 'person')
+      .map(({ id, data }) => ({
+        k: 'Hero',
+        t: data.title,
+        m: data.role ?? '',
+        h: `/heroes/${id}`,
+        s: norm(data.title, data.summary, data.role, data.country, 'hero heroes person people', ...topicWords(data.topics)),
+        id,
+      })),
     ...feed.map(({ data }) => ({
       k: 'News',
       t: data.title,

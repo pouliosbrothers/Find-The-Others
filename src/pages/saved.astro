@@ -21,12 +21,14 @@ const groups = [
   { id: 'library', heading: 'Library' },
   { id: 'feed', heading: 'News' },
   { id: 'investors', heading: 'Investors' },
+  { id: 'heroes', heading: 'Heroes' },
 ];
 const index = [
   ...explainers.map((e) => ({ key: favKey('explainers', e.id), group: 'learn', title: e.data.title, meta: e.data.source ?? 'Explainer', href: e.data.pdf ?? e.data.sourceUrl ?? '/learn' })),
   ...library.map((e) => ({ key: favKey('library', e.id), group: 'library', title: e.data.title, meta: [e.data.format, e.data.source].filter(Boolean).join(' · '), href: e.data.sourceUrl })),
   ...feed.map((e) => ({ key: favKey('feed', e.id), group: 'feed', title: e.data.title, meta: e.data.source, href: e.data.sourceUrl })),
   ...innovators.filter((e) => e.data.kind === 'investor').map((e) => ({ key: favKey('innovators', e.id), group: 'investors', title: e.data.title, meta: e.data.hq || 'Investor', href: e.data.website })),
+  ...innovators.filter((e) => e.data.kind === 'person').map((e) => ({ key: favKey('innovators', e.id), group: 'heroes', title: e.data.title, meta: e.data.role ?? 'Hero', href: `/heroes/${e.id}` })),
 ];
 ---
 

@@ -149,6 +149,15 @@ stage: pre-seed | seed | series-a | growth | public   # startups only
 logo: "../../assets/innovators/<slug>.svg"   # optional; the organisation's own logo, from its website
 logoOnDark: false        # true for a white logo, shown on a royal blue tile
 investorType: venture | corporate | private-equity | infrastructure | accelerator | network   # investors only (private-equity added December 9, 2026)
+# Added December 13, 2026 (The Heroes, kind: person; website becomes optional, hq is ""):
+role: "Naturalist and broadcaster"
+born: YYYY               # optional
+died: YYYY               # optional
+country: "…"             # optional
+photos:                  # free-to-use photos from Wikimedia Commons, first = portrait for the card
+  - { src, alt, caption, credit, licence, licenceUrl, sourceUrl }
+references:              # 4-6 sources behind the profile
+  - { title, publisher, url, year }
 alsoInvestorType: (same values as investorType)                            # optional second kind, so a fund shows under two tags (added December 9, 2026)
 investStages: [seed, series-a-b, growth, debt, all-stages]                  # investors only
 ```

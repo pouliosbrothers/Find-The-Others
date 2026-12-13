@@ -1,0 +1,109 @@
+---
+// One hero's profile (December 13, 2026): intro, what they've done, why they matter, photos, and references.
+// The words are the Markdown body of src/content/innovators/<id>.md (kind: person).
+// Photos come from Wikimedia Commons under free licences; each shows its credit and licence, as the licences require.
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Headline from '../../components/Headline.astro';
+import FavouriteHeart from '../../components/FavouriteHeart.astro';
+import { favKey } from '../../lib/accounts';
+
+export async function getStaticPaths() {
+  const heroes = await getCollection('innovators', ({ data }) => !data.draft && data.kind === 'person');
+  return heroes.map((hero) => ({ params: { id: hero.id }, props: { hero } }));
+}
+
+const { hero } = Astro.props;
+const { data } = hero;
+const { Content } = await render(hero);
+
+// "Carl Sagan" -> lead "Carl", highlight "Sagan." (the brand headline pattern)
+const words = data.title.split(' ');
+const highlight = `${words.pop()}.`;
+const lead = words.join(' ');
+const years = data.born ? (data.died ? `${data.born}–${data.died}` : `Born ${data.born}`) : '';
+const [portrait, ...more] = data.photos ?? [];
+---
+
+<BaseLayout title={data.title} description={data.summary} fullWidth>
+  <div class="wrap flex flex-col gap-5 py-12 lg:py-20">
+    <a href="/heroes" class="w-fit font-mono text-sm text-text-muted hover:text-accent hover:underline">&larr; The heroes</a>
+    <div class="relative pr-12">
+      <Headline as="h1" lead={lead} highlight={highlight} class="text-5xl lg:text-7xl" />
+      <FavouriteHeart itemKey={favKey('innovators', hero.id)} title={data.title} onDark class="absolute top-1 right-0" />
+    </div>
+    <p class="font-mono text-sm text-text-muted">{[data.role, years, data.country].filter(Boolean).join(' · ')}</p>
+    <p class="max-w-2xl text-lg text-text-soft">{data.summary}</p>
+  </div>
+
+  <div class="bg-sand text-ground">
+    <div class="wrap grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] lg:gap-14 lg:py-16">
+      <article
+        class="max-w-2xl text-lg leading-relaxed text-ground [&_a]:underline [&_a:hover]:text-ink-soft [&_h2]:mt-10 [&_h2]:mb-4 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:font-extrabold [&_h2]:tracking-[-0.02em] [&_li]:mb-3 [&_p]:mb-5 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-6"
+      >
+        <Content />
+        {data.website && (
+          <p>
+            <a href={data.website}>Visit {data.title}'s website</a>
+          </p>
+        )}
+      </article>
+
+      {
+        data.photos && (
+          <div class="flex flex-col gap-8">
+            {[portrait, ...more].map((photo, i) => (
+              <figure class="flex max-w-xs flex-col gap-2">
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  widths={[400, 800]}
+                  sizes="(min-width: 1024px) 17rem, 20rem"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  class="w-full rounded-lg border border-paper-line bg-paper-shade"
+                />
+                <figcaption class="text-sm text-ink-soft">
+                  {photo.caption}
+                  <span class="mt-1 block font-mono text-xs">
+                    Photo: {photo.credit},{' '}
+                    {photo.licence && (
+                      <>
+                        {photo.licenceUrl ? <a href={photo.licenceUrl} class="underline hover:text-ground">{photo.licence}</a> : photo.licence},{' '}
+                      </>
+                    )}
+                    <a href={photo.sourceUrl} class="underline hover:text-ground">via {photo.via}</a>
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    data.references && (
+      <section aria-labelledby="references" class="wrap py-12 lg:py-16">
+        <h2 id="references" class="font-display text-3xl font-extrabold tracking-[-0.02em]">
+          References
+        </h2>
+        <ol class="mt-6 flex max-w-3xl list-decimal flex-col gap-3 pl-6 text-text-soft marker:font-mono marker:text-text-muted">
+          {data.references.map((ref) => (
+            <li>
+              <a href={ref.url} class="text-text underline hover:text-accent">
+                {ref.title}
+              </a>
+              <span class="text-text-muted">
+                {' '}
+                — {ref.publisher}
+                {ref.year && `, ${ref.year}`}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+</BaseLayout>
