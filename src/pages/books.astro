@@ -38,15 +38,18 @@ const byline = (authors: string[] = []) => (authors.length > 3 ? `${authors[0]} 
               >
                 {/* The cover sits on a shaded panel the same size on every card, so covers of different shapes line up. */}
                 <span class="relative block aspect-square w-full border-b border-paper-line bg-paper-shade">
+                  {/* The cover keeps its own shape (never stretched): it shrinks to fit inside the square, centred. */}
+                  <span class="absolute inset-8 flex items-center justify-center">
                   {data.image && (
                     <Image
                       src={data.image}
                       alt=""
                       widths={[300, 600]}
                       sizes="(min-width: 1024px) 20vw, (min-width: 640px) 35vw, 70vw"
-                      class="absolute inset-0 m-auto max-h-[calc(100%-4rem)] max-w-[calc(100%-4rem)] rounded-sm shadow-[0_2px_4px_rgb(10_36_114/0.15),0_10px_24px_rgb(10_36_114/0.18)]"
+                      class="h-auto max-h-full w-auto max-w-full rounded-sm object-contain shadow-[0_2px_4px_rgb(10_36_114/0.15),0_10px_24px_rgb(10_36_114/0.18)]"
                     />
                   )}
+                  </span>
                 </span>
                 <span class="flex flex-1 flex-col gap-2 p-5">
                   <span class:list={['font-display text-2xl font-extrabold leading-tight tracking-[-0.01em] group-hover:underline', accountsEnabled && 'pr-8']}>
