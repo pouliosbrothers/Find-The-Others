@@ -56,12 +56,12 @@ export async function GET() {
       h: data.sourceUrl,
       s: norm(data.title, data.summary, data.source, 'news story', data.format, ...topicWords(data.topics)),
     })),
-    ...library.map(({ data }) => ({
-      k: data.format === 'report' || data.format === 'paper' ? 'Research' : 'Library',
+    ...library.map(({ id, data }) => ({
+      k: data.format === 'book' ? 'Book' : data.format === 'report' || data.format === 'paper' ? 'Research' : 'Library',
       t: data.title,
-      m: [data.format, data.source].filter(Boolean).join(' · '),
-      h: data.sourceUrl,
-      s: norm(data.title, data.summary, data.source, data.format, 'library research', ...topicWords(data.topics)),
+      m: data.format === 'book' ? [data.authors?.join(', '), data.published].filter(Boolean).join(' · ') : [data.format, data.source].filter(Boolean).join(' · '),
+      h: data.format === 'book' ? `/books/${id}` : data.sourceUrl,
+      s: norm(data.title, data.subtitle, data.summary, data.source, ...(data.authors ?? []), data.format, 'library research books', ...topicWords(data.topics)),
     })),
     ...explainers.map(({ data }) => ({
       k: 'Learn',

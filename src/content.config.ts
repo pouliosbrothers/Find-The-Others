@@ -82,6 +82,15 @@ const library = defineCollection({
       source: z.string(),
       sourceUrl: z.url(),
       level,
+      // Added December 18, 2026 for the Books page (format: book). The cover is `image`; the write-up is the Markdown body.
+      subtitle: z.string().optional(),
+      authors: z.array(z.string()).optional(),
+      heroes: z.array(z.string()).optional(), // file names in innovators/ (kind: person): their photo shows, linked to their hero page
+      published: z.number().int().optional(), // year first published
+      publisher: z.string().optional(),
+      isbn: z.string().optional(), // ISBN-13 of an in-print edition
+      links: z.array(z.object({ label: z.string(), kind: z.enum(['publisher', 'buy', 'audiobook']), url: z.url() })).optional(),
+      references: z.array(z.object({ title: z.string(), publisher: z.string(), url: z.url(), year: z.number().int().optional() })).optional(),
     }).refine(...altRule),
 });
 

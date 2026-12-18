@@ -95,7 +95,7 @@ const youtubeIdOf = (url: string) => {
               {s.items.map(({ id, data }) => (
                 <li class="flex">
                   <ContentCard
-                    href={data.sourceUrl}
+                    href={data.format === 'book' ? `/books/${id}` : data.sourceUrl}
                     title={data.title}
                     summary={data.summary}
                     meta={[data.source, isReading(data.format) && data.duration && `${data.duration} min read`].filter(Boolean).join(' · ')}

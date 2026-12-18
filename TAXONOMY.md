@@ -116,6 +116,18 @@ duration: 19               # minutes, optional (running time for videos and podc
 source: "IPCC"         # publisher / channel
 sourceUrl: "…"
 level: beginner | intermediate | advanced
+# Books only (format: book; added December 18, 2026). The cover is `image`; the write-up is the Markdown body
+# (what it argues, "Why it was written", "Who it's for"), shown at /books/<file name>.
+subtitle: "…"              # optional
+authors: ["Amory B. Lovins"]
+heroes: [amory-lovins]     # optional: innovators file names (kind: person); their photo and name link to their hero page
+published: 2011            # year first published
+publisher: "Chelsea Green Publishing"
+isbn: "9781603585385"      # ISBN-13 of an in-print edition
+links:                     # where to find it, grouped on the page
+  - { label: "Bookshop.org", kind: buy, url: "…" }   # kind: publisher | buy | audiobook
+references:                # sources for the write-up
+  - { title: "…", publisher: "…", url: "…", year: 2011 }
 ```
 
 ### `feed`

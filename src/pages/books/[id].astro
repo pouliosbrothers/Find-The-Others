@@ -1,0 +1,151 @@
+---
+// One book's page (December 18, 2026): what it's about, why it was written, who it's for, where to find it, and sources.
+// The words are the Markdown body of src/content/library/<id>.md (format: book).
+// `heroes` names the authors' hero profiles: their photo and name link there.
+import { getCollection, getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Headline from '../../components/Headline.astro';
+import FavouriteHeart from '../../components/FavouriteHeart.astro';
+import { favKey } from '../../lib/accounts';
+
+export async function getStaticPaths() {
+  const books = await getCollection('library', ({ data }) => !data.draft && data.format === 'book');
+  return books.map((book) => ({ params: { id: book.id }, props: { book } }));
+}
+
+const { book } = Astro.props;
+const { data } = book;
+const { Content } = await render(book);
+const heroes = (await Promise.all((data.heroes ?? []).map((id) => getEntry('innovators', id)))).filter(
+  (h): h is NonNullable<typeof h> => !!h && h.data.kind === 'person',
+);
+
+// "Reinventing Fire" -> lead "Reinventing", highlight "Fire." (the brand headline pattern)
+const words = data.title.split(' ');
+const highlight = `${words.pop()}.`;
+const lead = words.join(' ');
+const initials = (name: string) => name.split(' ').map((w) => w[0]).join('');
+// A hero who isn't one of the authors is the book's subject (Dirtbag Billionaire is about Yvon Chouinard).
+// Matched on surname, since the book may use a middle initial ("Amory B. Lovins").
+const isAuthor = (name: string) => (data.authors ?? []).some((a) => a.endsWith(name.split(' ').pop()!));
+
+const linkGroups = [
+  { kind: 'publisher', label: 'From the publisher' },
+  { kind: 'buy', label: 'Buy the book' },
+  { kind: 'audiobook', label: 'Audiobook' },
+] as const;
+---
+
+<BaseLayout title={data.title} description={data.summary} fullWidth>
+  {/* The cover sits beside the title (above it on phones). */}
+  <div class="wrap grid gap-8 py-12 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end lg:gap-14 lg:py-20">
+    <div class="flex flex-col gap-5">
+      <a href="/books" class="w-fit font-mono text-sm text-text-muted hover:text-accent hover:underline">&larr; Books</a>
+      <div class="relative pr-12">
+        <Headline as="h1" lead={lead} highlight={highlight} class="text-5xl lg:text-7xl" />
+        <FavouriteHeart itemKey={favKey('library', book.id)} title={data.title} onDark class="absolute top-1 right-0" />
+      </div>
+      {data.subtitle && <p class="font-highlight text-2xl italic text-text-soft">{data.subtitle}</p>}
+      <p class="font-mono text-sm text-text-muted">{[data.authors?.join(', '), data.published, data.publisher].filter(Boolean).join(' · ')}</p>
+    </div>
+    {
+      data.image && (
+        <Image
+          src={data.image}
+          alt={data.imageAlt ?? ''}
+          widths={[200, 400, 600]}
+          sizes="(min-width: 1024px) 15rem, 10rem"
+          loading="eager"
+          class="order-first w-32 rounded-sm shadow-[0_4px_10px_rgb(0_0_0/0.3),0_16px_36px_rgb(0_0_0/0.35)] sm:order-none sm:w-40 lg:w-60"
+        />
+      )
+    }
+  </div>
+
+  <div class="bg-sand text-ground">
+    <div class="wrap grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] lg:gap-14 lg:py-16">
+      <div class="flex max-w-2xl flex-col gap-8">
+        <article
+          class="text-lg leading-relaxed text-ground [&_a]:underline [&_h2]:mt-10 [&_h2]:mb-4 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:font-extrabold [&_h2]:tracking-[-0.02em] [&_p]:mb-5"
+        >
+          <Content />
+        </article>
+
+        {
+          data.links && data.links.length > 0 && (
+            <section aria-labelledby="find-it" class="flex flex-col gap-4 border-t border-paper-line pt-8">
+              <h2 id="find-it" class="font-display text-3xl font-extrabold tracking-[-0.02em]">Where to find it</h2>
+              {linkGroups.map((group) => {
+                const links = data.links!.filter((l) => l.kind === group.kind);
+                return (
+                  links.length > 0 && (
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="w-full font-mono text-xs uppercase tracking-wider text-ink-soft sm:w-44">{group.label}</span>
+                      {links.map((link) => (
+                        <a href={link.url} class="inline-flex items-center rounded-full border border-ground px-4 py-1.5 text-sm font-semibold hover:bg-ground hover:text-text">
+                          {link.label}
+                          <span class="sr-only"> — {data.title}</span>
+                        </a>
+                      ))}
+                    </div>
+                  )
+                );
+              })}
+            </section>
+          )
+        }
+      </div>
+
+      <div class="flex flex-col gap-8">
+        {
+          heroes.length > 0 && (
+            <ul class="flex flex-col gap-3" aria-label="Hero profiles">
+              {heroes.map((hero) => (
+                <li>
+                  <a href={`/heroes/${hero.id}`} class="group flex items-center gap-3">
+                    {hero.data.photos?.[0] ? (
+                      <Image src={hero.data.photos[0].src} alt="" width={112} height={112} class="size-14 shrink-0 rounded-full border border-paper-line object-cover object-top" />
+                    ) : (
+                      <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-ground font-display font-extrabold text-secondary" aria-hidden="true">
+                        {initials(hero.data.title)}
+                      </span>
+                    )}
+                    <span class="flex flex-col leading-tight">
+                      <span class="font-semibold group-hover:underline">{hero.data.title}</span>
+                      <span class="font-mono text-xs text-ink-soft">{isAuthor(hero.data.title) ? 'See their hero profile' : 'The book is about them'}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  {
+    data.references && data.references.length > 0 && (
+      <section aria-labelledby="references" class="wrap py-12 lg:py-16">
+        <h2 id="references" class="font-display text-3xl font-extrabold tracking-[-0.02em]">
+          References
+        </h2>
+        <ol class="mt-6 flex max-w-3xl list-decimal flex-col gap-3 pl-6 text-text-soft marker:font-mono marker:text-text-muted">
+          {data.references.map((ref) => (
+            <li>
+              <a href={ref.url} class="text-text underline hover:text-accent">
+                {ref.title}
+              </a>
+              <span class="text-text-muted">
+                {' '}
+                — {ref.publisher}
+                {ref.year && `, ${ref.year}`}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+</BaseLayout>

@@ -16,7 +16,7 @@ export const mainNav: NavMenu[] = [
       { label: 'Podcasts', href: '/podcasts', soon: true },
       { label: 'Videos', href: '/library#videos' },
       { label: 'Films', href: '/films', soon: true },
-      { label: 'Books', href: '/books', soon: true },
+      { label: 'Books', href: '/books' },
       { label: 'Research', href: '/research' },
       { label: 'Our favourites', href: '/favourites', soon: true },
     ],

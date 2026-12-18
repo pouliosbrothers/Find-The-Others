@@ -1,5 +1,66 @@
 ---
-import PlaceholderPage from '../components/PlaceholderPage.astro';
+// Books: climate and environment books worth reading (December 18, 2026).
+// Like The Heroes: a card for each book (cover, title, author, one line), opening its own page at /books/<file name>.
+// Each book is a Markdown file in src/content/library/ with format: book.
+// Covers are the publishers' own, shown beside a description of the book (standard practice for book listings).
+// The card cover is decorative (alt=""): the title is printed just below it.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Headline from '../components/Headline.astro';
+import FavouriteHeart from '../components/FavouriteHeart.astro';
+import { accountsEnabled, favKey } from '../lib/accounts';
+
+const books = (await getCollection('library', ({ data }) => !data.draft && data.format === 'book')).sort(
+  (a, b) => (b.data.published ?? 0) - (a.data.published ?? 0),
+);
+// Long author lists (Small Is Profitable has seven) show the first name and "and others".
+const byline = (authors: string[] = []) => (authors.length > 3 ? `${authors[0]} and others` : authors.join(', '));
 ---
 
-<PlaceholderPage title="Books" intro="Books about climate and the environment worth reading." soon />
+<BaseLayout title="Books" description="Climate and environment books worth reading, what inspired them, and where to find them." fullWidth>
+  <div class="wrap flex flex-col gap-6 py-12 lg:py-20">
+    <Headline as="h1" lead="Books worth" highlight="reading." class="text-5xl lg:text-7xl" />
+    <p class="max-w-2xl text-lg text-text-soft">
+      Books that shaped how we think about energy, nature, and the climate. Open one to read what it's about, why it was written, and where to find a copy or the audiobook.
+    </p>
+  </div>
+
+  <div class="bg-sand text-ground">
+    <div class="wrap py-10 lg:py-16">
+      <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        {
+          books.map(({ id, data }) => (
+            <li class="@container relative flex">
+              <a
+                href={`/books/${id}`}
+                class="group flex w-full flex-col overflow-hidden rounded-lg border border-paper-line bg-paper text-ground shadow-[0_1px_2px_rgb(10_36_114/0.08),0_6px_16px_rgb(10_36_114/0.07)] hover:border-ground"
+              >
+                {/* The cover sits on a shaded panel the same size on every card, so covers of different shapes line up. */}
+                <span class="relative block aspect-square w-full border-b border-paper-line bg-paper-shade">
+                  {data.image && (
+                    <Image
+                      src={data.image}
+                      alt=""
+                      widths={[300, 600]}
+                      sizes="(min-width: 1024px) 20vw, (min-width: 640px) 35vw, 70vw"
+                      class="absolute inset-0 m-auto max-h-[calc(100%-4rem)] max-w-[calc(100%-4rem)] rounded-sm shadow-[0_2px_4px_rgb(10_36_114/0.15),0_10px_24px_rgb(10_36_114/0.18)]"
+                    />
+                  )}
+                </span>
+                <span class="flex flex-1 flex-col gap-2 p-5">
+                  <span class:list={['font-display text-2xl font-extrabold leading-tight tracking-[-0.01em] group-hover:underline', accountsEnabled && 'pr-8']}>
+                    {data.title}
+                  </span>
+                  <span class="font-mono text-xs text-ink-soft">{[byline(data.authors), data.published].filter(Boolean).join(' · ')}</span>
+                  <span class="text-[15px] leading-normal text-ink-soft">{data.summary}</span>
+                </span>
+              </a>
+              <FavouriteHeart itemKey={favKey('library', id)} title={data.title} class="absolute top-[calc(100cqw+0.875rem)] right-2.5" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</BaseLayout>
